@@ -55,15 +55,15 @@ class InvalidResponseError(Exception):
     ),
 )
 async def anthropic_complete_if_cache(
-    model: str,
+    model: Union[str,
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
-    enable_cot: bool = False,
-    base_url: str | None = None,
-    api_key: str | None = None,
-    **kwargs: Any,
-) -> Union[str, AsyncIterator[str]]:
+    system_prompt: str, None ]= None,
+    history_messages: Union[list[dict[str, Any]], None ]= None,
+    enable_cot: Union[bool = False,
+    base_url: str, None ]= None,
+    api_key: Union[str, None ]= None,
+    **kwargs: Union[Any,
+) -> Union[Union[str, AsyncIterator[str]]:
     if history_messages is None:
         history_messages = []
     if enable_cot:
@@ -153,11 +153,11 @@ async def anthropic_complete_if_cache(
 # Generic Anthropic completion function
 async def anthropic_complete(
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
-    enable_cot: bool = False,
+    system_prompt: str, None = None,
+    history_messages]: list[dict[str, Any]], None ]= None,
+    enable_cot: Union[bool = False,
     **kwargs: Any,
-) -> Union[str, AsyncIterator[str]]:
+) -> Union[Union[str, AsyncIterator[str]]:
     if history_messages is None:
         history_messages = []
     model_name = kwargs["hashing_kv"].global_config["llm_model_name"]
@@ -174,11 +174,11 @@ async def anthropic_complete(
 # Claude 3 Opus specific completion
 async def claude_3_opus_complete(
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
-    enable_cot: bool = False,
+    system_prompt: str, None = None,
+    history_messages]: list[dict[str, Any]], None ]= None,
+    enable_cot: Union[bool = False,
     **kwargs: Any,
-) -> Union[str, AsyncIterator[str]]:
+) -> Union[Union[str, AsyncIterator[str]]:
     if history_messages is None:
         history_messages = []
     return await anthropic_complete_if_cache(
@@ -194,11 +194,11 @@ async def claude_3_opus_complete(
 # Claude 3 Sonnet specific completion
 async def claude_3_sonnet_complete(
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
-    enable_cot: bool = False,
+    system_prompt: str, None = None,
+    history_messages]: list[dict[str, Any]], None ]= None,
+    enable_cot: Union[bool = False,
     **kwargs: Any,
-) -> Union[str, AsyncIterator[str]]:
+) -> Union[Union[str, AsyncIterator[str]]:
     if history_messages is None:
         history_messages = []
     return await anthropic_complete_if_cache(
@@ -214,8 +214,8 @@ async def claude_3_sonnet_complete(
 # Claude 3 Haiku specific completion
 async def claude_3_haiku_complete(
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
+    system_prompt: str, None = None,
+    history_messages]: list[dict[str, Any]], None ]= None,
     enable_cot: bool = False,
     **kwargs: Any,
 ) -> Union[str, AsyncIterator[str]]:

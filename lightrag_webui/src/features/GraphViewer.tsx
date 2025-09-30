@@ -16,6 +16,7 @@ import FullScreenControl from '@/components/graph/FullScreenControl'
 import Settings from '@/components/graph/Settings'
 import GraphSearch from '@/components/graph/GraphSearch'
 import GraphLabels from '@/components/graph/GraphLabels'
+import GraphScopeControls from '@/components/graph/GraphScopeControls'
 import PropertiesView from '@/components/graph/PropertiesView'
 import SettingsDisplay from '@/components/graph/SettingsDisplay'
 import Legend from '@/components/graph/Legend'
@@ -186,8 +187,9 @@ const GraphViewer = () => {
 
         <FocusOnNode node={autoFocusedNode} move={moveToSelectedNode} />
 
-        <div className="absolute top-2 left-2 flex items-start gap-2">
+        <div className="absolute top-2 left-2 flex w-72 flex-col gap-2">
           <GraphLabels />
+          <GraphScopeControls />
           {showNodeSearchBar && (
             <GraphSearch
               value={searchInitSelectedNode}

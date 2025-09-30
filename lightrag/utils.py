@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from functools import wraps
 from hashlib import md5
-from typing import Any, Protocol, Callable, TYPE_CHECKING, List, Optional
+from typing import Any, Protocol, Callable, TYPE_CHECKING, List, Optional, Union
 import numpy as np
 from dotenv import load_dotenv
 
@@ -249,7 +249,7 @@ def setup_logger(
     logger_name: str,
     level: str = "INFO",
     add_filter: bool = False,
-    log_file_path: str | None = None,
+    log_file_path: Union[str, None] = None,
     enable_file_logging: bool = True,
 ):
     """Set up a logger with console and optionally file handlers
@@ -341,7 +341,7 @@ class TaskState:
 class EmbeddingFunc:
     embedding_dim: int
     func: callable
-    max_token_size: int | None = None  # deprecated keep it for compatible only
+    max_token_size: Union[int, None] = None  # deprecated keep it for compatible only
 
     async def __call__(self, *args, **kwargs) -> np.ndarray:
         return await self.func(*args, **kwargs)
@@ -391,14 +391,14 @@ def generate_cache_key(mode: str, cache_type: str, hash_value: str) -> str:
     return f"{mode}:{cache_type}:{hash_value}"
 
 
-def parse_cache_key(cache_key: str) -> tuple[str, str, str] | None:
+def parse_cache_key(cache_key: str) -> Union[tuple[str, str, str], None]:
     """Parse a flattened cache key back into its components
 
     Args:
         cache_key: Flattened cache key in format {mode}:{cache_type}:{hash}
 
     Returns:
-        tuple[str, str, str] | None: (mode, cache_type, hash) or None if invalid format
+        Union[tuple[str, str, str], None]: (mode, cache_type, hash) or None if invalid format
     """
     parts = cache_key.split(":", 2)
     if len(parts) == 3:
@@ -1036,11 +1036,11 @@ async def handle_cache(
     prompt,
     mode="default",
     cache_type="unknown",
-) -> tuple[str, int] | None:
+) -> Union[tuple[str, int], None]:
     """Generic cache handling function with flattened cache keys
 
     Returns:
-        tuple[str, int] | None: (content, create_time) if cache hit, None if cache miss
+        Union[tuple[str, int], None]: (content, create_time) if cache hit, None if cache miss
     """
     if hashing_kv is None:
         return None
@@ -1072,8 +1072,8 @@ class CacheData:
     prompt: str
     mode: str = "default"
     cache_type: str = "query"
-    chunk_id: str | None = None
-    queryparam: dict | None = None
+    chunk_id: Union[str, None] = None
+    queryparam: Union[dict, None] = None
 
 
 async def save_to_cache(hashing_kv, cache_data: CacheData):
@@ -1593,12 +1593,12 @@ def remove_think_tags(text: str) -> str:
 async def use_llm_func_with_cache(
     user_prompt: str,
     use_llm_func: callable,
-    llm_response_cache: "BaseKVStorage | None" = None,
-    system_prompt: str | None = None,
+    llm_response_cache: "Union[BaseKVStorage, None]" = None,
+    system_prompt: Union[str, None] = None,
     max_tokens: int = None,
     history_messages: list[dict[str, str]] = None,
     cache_type: str = "extract",
-    chunk_id: str | None = None,
+    chunk_id: Union[str, None] = None,
     cache_keys_collector: list = None,
 ) -> tuple[str, int]:
     """Call LLM function with cache support and text sanitization

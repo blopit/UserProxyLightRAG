@@ -52,9 +52,9 @@ class InvalidResponseError(Exception):
 
 
 def create_openai_async_client(
-    api_key: str | None = None,
-    base_url: str | None = None,
-    client_configs: dict[str, Any] = None,
+    api_key: Union[str, None] = None,
+    base_url: Union[str, None] = None,
+    client_configs: Union[dict[str, Any], None] = None,
 ) -> AsyncOpenAI:
     """Create an AsyncOpenAI client with the given configuration.
 
@@ -109,12 +109,12 @@ def create_openai_async_client(
 async def openai_complete_if_cache(
     model: str,
     prompt: str,
-    system_prompt: str | None = None,
-    history_messages: list[dict[str, Any]] | None = None,
+    system_prompt: Union[str, None] = None,
+    history_messages: Union[list[dict[str, Any]], None] = None,
     enable_cot: bool = False,
-    base_url: str | None = None,
-    api_key: str | None = None,
-    token_tracker: Any | None = None,
+    base_url: Union[str, None] = None,
+    api_key: Union[str, None] = None,
+    token_tracker: Union[Any, None] = None,
     **kwargs: Any,
 ) -> str:
     """Complete a prompt using OpenAI's API with caching support and Chain of Thought (COT) integration.

@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useSettingsStore } from '@/stores/settings'
 import { useTranslation } from 'react-i18next'
 import { RotateCcw } from 'lucide-react'
+import { formatSrnShort, isEmptySrn, validateSrn, validateSrnPrefix, type SrnValidationResult } from '@/lib/srn'
 
 export default function QuerySettings() {
   const { t } = useTranslation()
@@ -60,6 +61,33 @@ export default function QuerySettings() {
       </Tooltip>
     </TooltipProvider>
   )
+
+  const srnValue = querySettings.srn ?? ''
+  const srnPrefixValue = querySettings.srn_prefix ?? ''
+
+  const srnValidation = useMemo<SrnValidationResult>(() => {
+    if (isEmptySrn(srnValue)) {
+      return { valid: true }
+    }
+    return validateSrn(srnValue)
+  }, [srnValue])
+
+  const srnPrefixValidation = useMemo<SrnValidationResult>(() => {
+    if (isEmptySrn(srnPrefixValue)) {
+      return { valid: true }
+    }
+    return validateSrnPrefix(srnPrefixValue)
+  }, [srnPrefixValue])
+
+  const activeScopeLabel = useMemo(() => {
+    if (!isEmptySrn(srnValue) && srnValidation.valid) {
+      return formatSrnShort(srnValue)
+    }
+    if (!isEmptySrn(srnPrefixValue) && srnPrefixValidation.valid) {
+      return `${srnPrefixValue}*`
+    }
+    return ''
+  }, [srnValue, srnPrefixValue, srnValidation.valid, srnPrefixValidation.valid])
 
   return (
     <Card className="flex shrink-0 flex-col min-w-[220px]">
@@ -464,6 +492,83 @@ export default function QuerySettings() {
                   onCheckedChange={(checked) => handleChange('stream', checked)}
                 />
               </div>
+            </>
+
+            {/* SRN Scope */}
+            <>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <label htmlFor="srn_exact" className="ml-1 cursor-help">
+                      {t('retrievePanel.querySettings.scope.srnExact')}
+                    </label>
+                  </TooltipTrigger>
+                  <TooltipContent side="left">
+                    <p>{t('retrievePanel.querySettings.scope.srnExactTooltip')}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <div className="flex items-center gap-1">
+                <Input
+                  id="srn_exact"
+                  value={srnValue}
+                  onChange={(e) => handleChange('srn', e.target.value)}
+                  placeholder={t('retrievePanel.querySettings.scope.srnExactPlaceholder')}
+                  className={`h-9 flex-1 ${srnValidation.valid ? '' : 'border-red-500 focus-visible:ring-red-500'}`}
+                  spellCheck={false}
+                />
+                <ResetButton
+                  onClick={() => handleChange('srn', '')}
+                  title={t('retrievePanel.querySettings.scope.clearExact')}
+                />
+              </div>
+              {!srnValidation.valid && srnValidation.error && (
+                <p className="ml-1 text-[11px] text-red-500">
+                  {t(srnValidation.error)}
+                </p>
+              )}
+
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <label htmlFor="srn_prefix" className="ml-1 cursor-help">
+                      {t('retrievePanel.querySettings.scope.srnPrefix')}
+                    </label>
+                  </TooltipTrigger>
+                  <TooltipContent side="left">
+                    <p>{t('retrievePanel.querySettings.scope.srnPrefixTooltip')}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <div className="flex items-center gap-1">
+                <Input
+                  id="srn_prefix"
+                  value={srnPrefixValue}
+                  onChange={(e) => handleChange('srn_prefix', e.target.value)}
+                  placeholder={t('retrievePanel.querySettings.scope.srnPrefixPlaceholder')}
+                  className={`h-9 flex-1 ${srnPrefixValidation.valid ? '' : 'border-red-500 focus-visible:ring-red-500'}`}
+                  spellCheck={false}
+                />
+                <ResetButton
+                  onClick={() => handleChange('srn_prefix', '')}
+                  title={t('retrievePanel.querySettings.scope.clearPrefix')}
+                />
+              </div>
+              {!srnPrefixValidation.valid && srnPrefixValidation.error && (
+                <p className="ml-1 text-[11px] text-red-500">
+                  {t(srnPrefixValidation.error)}
+                </p>
+              )}
+              {!isEmptySrn(srnValue) && !isEmptySrn(srnPrefixValue) && (
+                <p className="ml-1 text-[11px] text-amber-600">
+                  {t('retrievePanel.querySettings.scope.exactOverridesPrefix')}
+                </p>
+              )}
+              {activeScopeLabel && (
+                <p className="ml-1 text-[11px] text-muted-foreground">
+                  {t('retrievePanel.querySettings.scope.activeScopeLabel', { scope: activeScopeLabel })}
+                </p>
+              )}
             </>
 
           </div>

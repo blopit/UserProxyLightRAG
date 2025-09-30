@@ -1,6 +1,6 @@
 import asyncio
 import os
-from typing import Any, final, List
+from typing import Any, final, List, Union
 from dataclasses import dataclass
 import numpy as np
 import hashlib
@@ -22,7 +22,7 @@ config.read("config.ini", "utf-8")
 
 def compute_mdhash_id_for_qdrant(
     content: str, prefix: str = "", style: str = "simple"
-) -> str:
+) -> Union[str:
     """
     Generate a UUID based on the content and support multiple formats.
 
@@ -346,7 +346,7 @@ class QdrantVectorDBStorage(BaseVectorStorage):
                 f"[{self.workspace}] Error deleting relations for {entity_name}: {e}"
             )
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

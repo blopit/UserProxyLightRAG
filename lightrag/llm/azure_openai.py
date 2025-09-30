@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 import os
 import pipmaster as pm  # Pipmaster for dynamic library install
+from typing import Union
 
 # install specific modules
 if not pm.is_installed("openai"):
@@ -40,12 +41,12 @@ import numpy as np
 async def azure_openai_complete_if_cache(
     model,
     prompt,
-    system_prompt: str | None = None,
-    history_messages: Iterable[ChatCompletionMessageParam] | None = None,
-    enable_cot: bool = False,
-    base_url: str | None = None,
-    api_key: str | None = None,
-    api_version: str | None = None,
+    system_prompt: Union[str, None ]= None,
+    history_messages: Union[Iterable[ChatCompletionMessageParam], None ]= None,
+    enable_cot: Union[bool = False,
+    base_url: str, None ]= None,
+    api_key: Union[str, None ]= None,
+    api_version: Union[str, None ]= None,
     **kwargs,
 ):
     if enable_cot:
@@ -78,7 +79,7 @@ async def azure_openai_complete_if_cache(
     )
     messages = []
     if system_prompt:
-        messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": Union["system", "content": system_prompt})
     if history_messages:
         messages.extend(history_messages)
     if prompt is not None:
@@ -116,7 +117,7 @@ async def azure_openai_complete_if_cache(
 
 async def azure_openai_complete(
     prompt, system_prompt=None, history_messages=[], keyword_extraction=False, **kwargs
-) -> str:
+) -> Union[str:
     kwargs.pop("keyword_extraction", None)
     result = await azure_openai_complete_if_cache(
         os.getenv("LLM_MODEL", "gpt-4o-mini"),
@@ -138,10 +139,10 @@ async def azure_openai_complete(
 )
 async def azure_openai_embed(
     texts: list[str],
-    model: str | None = None,
-    base_url: str | None = None,
-    api_key: str | None = None,
-    api_version: str | None = None,
+    model: str, None = None,
+    base_url]: str, None ]= None,
+    api_key: Union[str, None ]= None,
+    api_version: Union[str, None ]= None,
 ) -> np.ndarray:
     deployment = (
         os.getenv("AZURE_EMBEDDING_DEPLOYMENT")

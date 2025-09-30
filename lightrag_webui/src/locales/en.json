@@ -16,7 +16,11 @@
     "themeToggle": {
       "switchToLight": "Switch to light theme",
       "switchToDark": "Switch to dark theme"
-    }
+    },
+    "scopeExact": "Exact Scope",
+    "scopePrefix": "Prefix Scope",
+    "scopeTooltipExact": "Query results are limited to SRN {{scope}}.",
+    "scopeTooltipPrefix": "Query results are limited to SRNs starting with {{scope}}."
   },
   "login": {
     "description": "Please enter your account and password to log in to the system",
@@ -109,7 +113,12 @@
         "removeFile": "Remove file",
         "uploadDescription": "You can upload {{isMultiple ? 'multiple' : count}} files (up to {{maxSize}} each)",
         "duplicateFile": "File name already exists in server cache"
-      }
+      },
+      "srnLabel": "Document SRN",
+      "srnTooltip": "Assign this SRN scope to every uploaded document. Leave empty to use legacy behaviour.",
+      "srnPlaceholder": "1.ws32.subject_type.subject_id",
+      "srnHelper": "SRN metadata is stamped on each chunk to enforce multi-tenant isolation.",
+      "srnClear": "Clear SRN"
     },
     "documentManager": {
       "title": "Document Management",
@@ -338,7 +347,19 @@
       "andOthers": "And {count} others",
       "refreshTooltip": "Reload data(After file added)"
     },
-    "emptyGraph": "Empty(Try Reload Again)"
+    "emptyGraph": "Empty(Try Reload Again)",
+    "scope": {
+      "title": "Graph Scope",
+      "tooltip": "Limit knowledge graph retrieval to a specific SRN. Leave blank to show all data.",
+      "srnExact": "Exact SRN",
+      "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearExact": "Reset exact SRN",
+      "srnPrefix": "SRN Prefix",
+      "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearPrefix": "Reset SRN prefix",
+      "exactOverridesPrefix": "Exact SRN takes precedence over prefix filtering.",
+      "activeScopeLabel": "Current scope: {{scope}}"
+    }
   },
   "retrievePanel": {
     "chatMessage": {
@@ -402,7 +423,20 @@
       "userPromptTooltip": "Provide additional response requirements to the LLM (unrelated to query content, only for output processing).",
       "userPromptPlaceholder": "Enter custom prompt (optional)",
       "enableRerank": "Enable Rerank",
-      "enableRerankTooltip": "Enable reranking for retrieved text chunks. If True but no rerank model is configured, a warning will be issued. Default is True."
+      "enableRerankTooltip": "Enable reranking for retrieved text chunks. If True but no rerank model is configured, a warning will be issued. Default is True.",
+      "maxTotalTokensPlaceholder": "Enter max_total_tokens value",
+      "scope": {
+        "srnExact": "Exact SRN",
+        "srnExactTooltip": "Restrict results to the exact SRN (workspace, subject type, subject id, optional scopes).",
+        "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearExact": "Clear exact SRN",
+        "srnPrefix": "SRN Prefix",
+        "srnPrefixTooltip": "Filter results by SRN prefix for hierarchical scopes, e.g. 1.ws32.user.alice.proj_webapp.",
+        "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearPrefix": "Clear SRN prefix",
+        "exactOverridesPrefix": "Exact SRN overrides prefix filtering. Clear one to avoid confusion.",
+        "activeScopeLabel": "Current scope: {{scope}}"
+      }
     }
   },
   "apiSite": {
@@ -422,5 +456,20 @@
     "prevPage": "Previous Page",
     "nextPage": "Next Page",
     "lastPage": "Last Page"
+  },
+  "srn": {
+    "error": {
+      "generic": "Invalid SRN scope.",
+      "invalidOptionalScope": "Optional scope segments must start with proj_, thr_, or top_.",
+      "duplicateOptionalScope": "Optional scope segment cannot appear more than once.",
+      "required": "SRN value is required.",
+      "tooLong": "SRN exceeds maximum length (255 characters).",
+      "missingSegments": "SRN must include version, workspace, subject type, and subject id.",
+      "invalidVersion": "SRN version must be 1.",
+      "invalidWorkspace": "Workspace segment must be a 32-character hex string.",
+      "invalidSubjectType": "Subject type is not allowed.",
+      "invalidSubjectId": "Subject id must contain lowercase letters, numbers, underscores, or hyphens.",
+      "prefixTooShort": "SRN prefix must include at least version and workspace."
+    }
   }
 }

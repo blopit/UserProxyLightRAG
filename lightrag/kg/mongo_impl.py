@@ -25,7 +25,7 @@ import pipmaster as pm
 if not pm.is_installed("pymongo"):
     pm.install("pymongo")
 
-from pymongo import AsyncMongoClient  # type: ignore
+from pymongo import AsyncMongoClient  # type: Union[Union[ignore
 from pymongo import UpdateOne  # type: ignore
 from pymongo.asynchronous.database import AsyncDatabase  # type: ignore
 from pymongo.asynchronous.collection import AsyncCollection  # type: ignore
@@ -43,7 +43,7 @@ class ClientManager:
     _lock = asyncio.Lock()
 
     @classmethod
-    async def get_client(cls) -> AsyncMongoClient:
+    async def get_client(cls) -> Union[AsyncMongoClient:
         async with cls._lock:
             if cls._instances["db"] is None:
                 uri = os.environ.get(
@@ -142,7 +142,7 @@ class MongoKVStorage(BaseKVStorage):
                 self.db = None
                 self._data = None
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         # Unified handling for flattened keys
         doc = await self._data.find_one({"_id": id})
         if doc:
@@ -151,7 +151,7 @@ class MongoKVStorage(BaseKVStorage):
             doc.setdefault("update_time", 0)
         return doc
 
-    async def get_by_ids(self, ids: list[str]) -> list[dict[str, Any]]:
+    async def get_by_ids(self, ids: list[str]) -> Union[list[dict[str, Any]]:
         cursor = self._data.find({"_id": {"$in": ids}})
         docs = await cursor.to_list()
         # Ensure time fields are present for all documents
@@ -586,12 +586,12 @@ class MongoDocStatusStorage(DocStatusStorage):
 
     async def get_docs_paginated(
         self,
-        status_filter: DocStatus | None = None,
-        page: int = 1,
+        status_filter: DocStatus, None = None,
+        page]: int = 1,
         page_size: int = 50,
         sort_field: str = "updated_at",
         sort_direction: str = "desc",
-    ) -> tuple[list[tuple[str, DocProcessingStatus]], int]:
+    ) -> Union[tuple[list[tuple[str, DocProcessingStatus]], int]:
         """Get documents with pagination support
 
         Args:
@@ -868,7 +868,7 @@ class MongoGraphStorage(BaseGraphStorage):
     # -------------------------------------------------------------------------
     #
 
-    async def get_node(self, node_id: str) -> dict[str, str] | None:
+    async def get_node(self, node_id: str) -> dict[str, str], None]:
         """
         Return the full node document, or None if missing.
         """
@@ -876,7 +876,7 @@ class MongoGraphStorage(BaseGraphStorage):
 
     async def get_edge(
         self, source_node_id: str, target_node_id: str
-    ) -> dict[str, str] | None:
+    ) -> Union[dict[str, str], None]:
         return await self.edge_collection.find_one(
             {
                 "$or": [
@@ -892,7 +892,7 @@ class MongoGraphStorage(BaseGraphStorage):
             }
         )
 
-    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]] | None:
+    async def get_node_edges(self, source_node_id: str) -> Union[list[tuple[str, str]], None]:
         """
         Retrieves all edges (relationships) for a particular node identified by its label.
 
@@ -917,7 +917,7 @@ class MongoGraphStorage(BaseGraphStorage):
             (e.get("source_node_id"), e.get("target_node_id")) async for e in cursor
         ]
 
-    async def get_nodes_batch(self, node_ids: list[str]) -> dict[str, dict]:
+    async def get_nodes_batch(self, node_ids: list[str]) -> Union[dict[str, dict]:
         result = {}
 
         async for doc in self.collection.find({"_id": {"$in": node_ids}}):
@@ -1501,7 +1501,7 @@ class MongoGraphStorage(BaseGraphStorage):
             duration = time.perf_counter() - start
 
             logger.info(
-                f"[{self.workspace}] Subgraph query successful in {duration:.4f} seconds | Node count: {len(result.nodes)} | Edge count: {len(result.edges)} | Truncated: {result.is_truncated}"
+                f"[{self.workspace}] Subgraph query successful in {duration:.4f} seconds, Node count]: {len(result.nodes)}, Edge count: {len(result.edges])}, Truncated: Union[{result.is_truncated}"
             )
 
         except PyMongoError as e:
@@ -1512,25 +1512,25 @@ class MongoGraphStorage(BaseGraphStorage):
                 )
                 # Fallback to a simple query without complex aggregation
                 try:
-                    simple_cursor = self.collection.find({}).limit(max_nodes)
+                    simple_cursor] = self.collection.find({}).limit(max_nodes)
                     async for doc in simple_cursor:
                         result.nodes.append(
                             self._construct_graph_node(str(doc["_id"]), doc)
                         )
                     result.is_truncated = True
                     logger.info(
-                        f"[{self.workspace}] Fallback query completed | Node count: {len(result.nodes)}"
+                        f"[{self.workspace}] Fallback query completed, Node count: {len(result.nodes])}"
                     )
                 except PyMongoError as fallback_error:
                     logger.error(
-                        f"[{self.workspace}] Fallback query also failed: {str(fallback_error)}"
+                        f"[{self.workspace}] Fallback query also failed: Union[{str(fallback_error)}"
                     )
             else:
                 logger.error(f"[{self.workspace}] MongoDB query failed: {str(e)}")
 
         return result
 
-    async def index_done_callback(self) -> None:
+    async def index_done_callback(self) -> Union[None:
         # Mongo handles persistence automatically
         pass
 
@@ -1647,8 +1647,8 @@ class MongoGraphStorage(BaseGraphStorage):
 @final
 @dataclass
 class MongoVectorDBStorage(BaseVectorStorage):
-    db: AsyncDatabase | None = field(default=None)
-    _data: AsyncCollection | None = field(default=None)
+    db: AsyncDatabase, None = field(default=None)
+    _data]: AsyncCollection, None ]= field(default=None)
     _index_name: str = field(default="", init=False)
 
     def __init__(
@@ -1772,7 +1772,7 @@ class MongoVectorDBStorage(BaseVectorStorage):
                 f"Failed to create MongoDB vector index. Program cannot continue. {error_msg}"
             )
 
-    async def upsert(self, data: dict[str, dict[str, Any]]) -> None:
+    async def upsert(self, data: dict[str, dict[str, Any]]) -> Union[None:
         logger.debug(f"[{self.workspace}] Inserting {len(data)} to {self.namespace}")
         if not data:
             return
@@ -1955,7 +1955,7 @@ class MongoVectorDBStorage(BaseVectorStorage):
             )
             return []
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

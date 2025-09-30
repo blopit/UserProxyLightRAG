@@ -38,7 +38,7 @@ import pipmaster as pm
 if not pm.is_installed("asyncpg"):
     pm.install("asyncpg")
 
-import asyncpg  # type: ignore
+import asyncpg  # type: Union[ignore
 from asyncpg import Pool  # type: ignore
 
 from dotenv import load_dotenv
@@ -59,7 +59,7 @@ class PostgreSQLDB:
         self.workspace = config["workspace"]
         self.max = int(config["max_connections"])
         self.increment = 1
-        self.pool: Pool | None = None
+        self.pool: Pool, None ]= None
 
         # SSL configuration
         self.ssl_mode = config.get("ssl_mode")
@@ -77,7 +77,7 @@ class PostgreSQLDB:
         if self.user is None or self.password is None or self.database is None:
             raise ValueError("Missing database user, password, or database")
 
-    def _create_ssl_context(self) -> ssl.SSLContext | None:
+    def _create_ssl_context(self) -> Union[ssl.SSLContext, None]:
         """Create SSL context based on configuration parameters."""
         if not self.ssl_mode:
             return None
@@ -560,7 +560,7 @@ class PostgreSQLDB:
                 )
 
         except Exception as e:
-            logger.error(f"Optimized LLM cache migration failed: {e}")
+            logger.error(f"Optimized LLM cache migration failed: Union[Union[{e}")
             raise
 
     async def _migrate_doc_status_add_chunks_list(self):
@@ -1216,12 +1216,12 @@ class PostgreSQLDB:
     async def query(
         self,
         sql: str,
-        params: list[Any] | None = None,
-        multirows: bool = False,
+        params: list[Any], None ]= None,
+        multirows: Union[bool = False,
         with_age: bool = False,
-        graph_name: str | None = None,
-    ) -> dict[str, Any] | None | list[dict[str, Any]]:
-        async with self.pool.acquire() as connection:  # type: ignore
+        graph_name: str, None ]= None,
+    ) -> Union[dict[str, Any], None, list[dict[str, Any]]]:
+        async with self.pool.acquire() as connection: Union[ # type: ignore
             if with_age and graph_name:
                 await self.configure_age(connection, graph_name)  # type: ignore
             elif with_age and not graph_name:
@@ -1229,7 +1229,7 @@ class PostgreSQLDB:
 
             try:
                 if params:
-                    rows = await connection.fetch(sql, *params)
+                    rows] = await connection.fetch(sql, *params)
                 else:
                     rows = await connection.fetch(sql)
 
@@ -1253,15 +1253,15 @@ class PostgreSQLDB:
 
     async def execute(
         self,
-        sql: str,
-        data: dict[str, Any] | None = None,
-        upsert: bool = False,
+        sql: Union[str,
+        data: dict[str, Any], None ]= None,
+        upsert: Union[bool = False,
         ignore_if_exists: bool = False,
         with_age: bool = False,
-        graph_name: str | None = None,
+        graph_name: str, None ]= None,
     ):
         try:
-            async with self.pool.acquire() as connection:  # type: ignore
+            async with self.pool.acquire() as connection: Union[ # type: ignore
                 if with_age and graph_name:
                     await self.configure_age(connection, graph_name)
                 elif with_age and not graph_name:
@@ -1294,7 +1294,7 @@ class ClientManager:
     _lock = asyncio.Lock()
 
     @staticmethod
-    def get_config() -> dict[str, Any]:
+    def get_config() -> Union[dict[str, Any]:
         config = configparser.ConfigParser()
         config.read("config.ini", "utf-8")
 
@@ -1535,7 +1535,7 @@ class PGKVStorage(BaseKVStorage):
             )
             return {}
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get data by id."""
         sql = SQL_TEMPLATES["get_by_id_" + self.namespace]
         params = {"workspace": self.workspace, "id": id}
@@ -1613,7 +1613,7 @@ class PGKVStorage(BaseKVStorage):
         return response if response else None
 
     # Query by id
-    async def get_by_ids(self, ids: list[str]) -> list[dict[str, Any]]:
+    async def get_by_ids(self, ids: list[str]) -> Union[list[dict[str, Any]]:
         """Get data by ids"""
         sql = SQL_TEMPLATES["get_by_ids_" + self.namespace].format(
             ids=",".join([f"'{id}'" for id in ids])
@@ -1858,9 +1858,9 @@ class PGKVStorage(BaseKVStorage):
 @final
 @dataclass
 class PGVectorStorage(BaseVectorStorage):
-    db: PostgreSQLDB | None = field(default=None)
+    db: PostgreSQLDB, None = field(default=None)
 
-    def __post_init__(self):
+    def __post_init__(self)]:
         self._max_batch_size = self.global_config["embedding_batch_num"]
         config = self.global_config.get("vector_db_storage_cls_kwargs", {})
         cosine_threshold = config.get("cosine_better_than_threshold")
@@ -1894,7 +1894,7 @@ class PGVectorStorage(BaseVectorStorage):
 
     def _upsert_chunks(
         self, item: dict[str, Any], current_time: datetime.datetime
-    ) -> tuple[str, dict[str, Any]]:
+    ) -> Union[tuple[str, dict[str, Any]]:
         try:
             upsert_sql = SQL_TEMPLATES["upsert_chunk"]
             data: dict[str, Any] = {
@@ -2099,7 +2099,7 @@ class PGVectorStorage(BaseVectorStorage):
                 f"[{self.workspace}] Error deleting relations for entity {entity_name}: {e}"
             )
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:
@@ -2129,7 +2129,7 @@ class PGVectorStorage(BaseVectorStorage):
             )
             return None
 
-    async def get_by_ids(self, ids: list[str]) -> list[dict[str, Any]]:
+    async def get_by_ids(self, ids: list[str]) -> Union[list[dict[str, Any]]:
         """Get multiple vector data by their IDs
 
         Args:
@@ -2505,12 +2505,12 @@ class PGDocStatusStorage(DocStatusStorage):
 
     async def get_docs_paginated(
         self,
-        status_filter: DocStatus | None = None,
-        page: int = 1,
+        status_filter: DocStatus, None = None,
+        page]: int = 1,
         page_size: int = 50,
         sort_field: str = "updated_at",
         sort_direction: str = "desc",
-    ) -> tuple[list[tuple[str, DocProcessingStatus]], int]:
+    ) -> Union[tuple[list[tuple[str, DocProcessingStatus]], int]:
         """Get documents with pagination support
 
         Args:
@@ -2796,9 +2796,9 @@ class PGGraphQueryException(Exception):
 class PGGraphStorage(BaseGraphStorage):
     def __post_init__(self):
         # Graph name will be dynamically generated in initialize() based on workspace
-        self.db: PostgreSQLDB | None = None
+        self.db: PostgreSQLDB, None = None
 
-    def _get_workspace_graph_name(self) -> str:
+    def _get_workspace_graph_name(self) -> str]:
         """
         Generate graph name based on workspace and namespace for data isolation.
         Rules:
@@ -2824,7 +2824,7 @@ class PGGraphStorage(BaseGraphStorage):
             return re.sub(r"[^a-zA-Z0-9_]", "_", namespace)
 
     @staticmethod
-    def _normalize_node_id(node_id: str) -> str:
+    def _normalize_node_id(node_id: str) -> Union[str:
         """
         Normalize node ID to ensure special characters are properly handled in Cypher queries.
 
@@ -3055,8 +3055,8 @@ class PGGraphStorage(BaseGraphStorage):
         query: str,
         readonly: bool = True,
         upsert: bool = False,
-        params: dict[str, Any] | None = None,
-    ) -> list[dict[str, Any]]:
+        params: dict[str, Any], None = None,
+    ) -> list[dict[str, Any]]]:
         """
         Query the graph by taking a cypher query, converting it to an
         age compatible query, executing it and converting the result
@@ -3101,7 +3101,7 @@ class PGGraphStorage(BaseGraphStorage):
 
         return result
 
-    async def has_node(self, node_id: str) -> bool:
+    async def has_node(self, node_id: str) -> Union[bool:
         query = f"""
             SELECT EXISTS (
               SELECT 1
@@ -3155,7 +3155,7 @@ class PGGraphStorage(BaseGraphStorage):
         row = (await self._query(query, params=params))[0]
         return bool(row["edge_exists"])
 
-    async def get_node(self, node_id: str) -> dict[str, str] | None:
+    async def get_node(self, node_id: str) -> dict[str, str], None]:
         """Get node by its label identifier, return only node properties"""
 
         label = self._normalize_node_id(node_id)
@@ -3165,7 +3165,7 @@ class PGGraphStorage(BaseGraphStorage):
             return result[node_id]
         return None
 
-    async def node_degree(self, node_id: str) -> int:
+    async def node_degree(self, node_id: str) -> Union[int:
         label = self._normalize_node_id(node_id)
 
         result = await self.node_degrees_batch(node_ids=[label])
@@ -3179,7 +3179,7 @@ class PGGraphStorage(BaseGraphStorage):
 
     async def get_edge(
         self, source_node_id: str, target_node_id: str
-    ) -> dict[str, str] | None:
+    ) -> dict[str, str], None]:
         """Get edge properties between two nodes"""
         src_label = self._normalize_node_id(source_node_id)
         tgt_label = self._normalize_node_id(target_node_id)
@@ -3189,7 +3189,7 @@ class PGGraphStorage(BaseGraphStorage):
             return result[(src_label, tgt_label)]
         return None
 
-    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]] | None:
+    async def get_node_edges(self, source_node_id: str) -> Union[list[tuple[str, str]], None]:
         """
         Retrieves all edges (relationships) for a particular node identified by its label.
         :return: list of dictionaries containing edge information
@@ -3221,7 +3221,7 @@ class PGGraphStorage(BaseGraphStorage):
         wait=wait_exponential(multiplier=1, min=4, max=10),
         retry=retry_if_exception_type((PGGraphQueryException,)),
     )
-    async def upsert_node(self, node_id: str, node_data: dict[str, str]) -> None:
+    async def upsert_node(self, node_id: str, node_data: dict[str, str]) -> Union[None:
         """
         Upsert a node in the Neo4j database.
 
@@ -4185,13 +4185,13 @@ class PGGraphStorage(BaseGraphStorage):
                 kg = await self._bfs_subgraph(node_label, max_depth, max_nodes)
 
             logger.info(
-                f"[{self.workspace}] Subgraph query successful | Node count: {len(kg.nodes)} | Edge count: {len(kg.edges)}"
+                f"[{self.workspace}] Subgraph query successful, Node count]: {len(kg.nodes)}, Edge count: {len(kg.edges])}"
             )
         else:
             # For non-wildcard queries, use the BFS algorithm
             kg = await self._bfs_subgraph(node_label, max_depth, max_nodes)
             logger.info(
-                f"[{self.workspace}] Subgraph query for '{node_label}' successful | Node count: {len(kg.nodes)} | Edge count: {len(kg.edges)}"
+                f"[{self.workspace}] Subgraph query for '{node_label}' successful, Node count: Union[{len(kg.nodes)}, Edge count: {len(kg.edges])}"
             )
 
         return kg
@@ -4202,7 +4202,7 @@ class PGGraphStorage(BaseGraphStorage):
         Returns:
             A list of all nodes, where each node is a dictionary of its properties
         """
-        query = f"""SELECT * FROM cypher('{self.graph_name}', $$
+        query] = f"""SELECT * FROM cypher('{self.graph_name}', $$
                      MATCH (n:base)
                      RETURN n
                    $$) AS (n agtype)"""

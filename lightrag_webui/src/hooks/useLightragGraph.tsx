@@ -245,8 +245,12 @@ const fetchGraph = async (label: string, maxDepth: number, maxNodes: number) => 
   const queryLabel = label || '*';
 
   try {
-    console.log(`Fetching graph label: ${queryLabel}, depth: ${maxDepth}, nodes: ${maxNodes}`);
-    rawData = await queryGraphs(queryLabel, maxDepth, maxNodes);
+    const { graphSrn, graphSrnPrefix } = useSettingsStore.getState()
+    const effectiveSrn = graphSrn ? graphSrn : undefined
+    const effectivePrefix = !effectiveSrn && graphSrnPrefix ? graphSrnPrefix : undefined
+
+    console.log(`Fetching graph label: ${queryLabel}, depth: ${maxDepth}, nodes: ${maxNodes}, srn: ${effectiveSrn ?? '-'}, prefix: ${effectivePrefix ?? '-'}`);
+    rawData = await queryGraphs(queryLabel, maxDepth, maxNodes, effectiveSrn, effectivePrefix);
   } catch (e) {
     useBackendState.getState().setErrorMessage(errorMessage(e), 'Query Graphs Error!');
     return null;
@@ -408,6 +412,8 @@ const useLightrangeGraph = () => {
   const sigmaGraph = useGraphStore.use.sigmaGraph()
   const maxQueryDepth = useSettingsStore.use.graphQueryMaxDepth()
   const maxNodes = useSettingsStore.use.graphMaxNodes()
+  const graphSrn = useSettingsStore.use.graphSrn()
+  const graphSrnPrefix = useSettingsStore.use.graphSrnPrefix()
   const isFetching = useGraphStore.use.isFetching()
   const nodeToExpand = useGraphStore.use.nodeToExpand()
   const nodeToPrune = useGraphStore.use.nodeToPrune()
@@ -418,6 +424,16 @@ const useLightrangeGraph = () => {
   const initialLoadRef = useRef(false)
   // Use ref to track if empty data has been handled
   const emptyDataHandledRef = useRef(false)
+
+  const prevScopeRef = useRef({ srn: graphSrn, prefix: graphSrnPrefix })
+
+  useEffect(() => {
+    const prev = prevScopeRef.current
+    if (prev.srn !== graphSrn || prev.prefix !== graphSrnPrefix) {
+      useGraphStore.getState().setGraphDataFetchAttempted(false)
+      prevScopeRef.current = { srn: graphSrn, prefix: graphSrnPrefix }
+    }
+  }, [graphSrn, graphSrnPrefix])
 
   const getNode = useCallback(
     (nodeId: string) => {

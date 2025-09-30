@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 import asyncio
-from typing import Any, cast
+from typing import Any, cast, Union
 
 from .base import DeletionResult
 from .kg.shared_storage import get_graph_db_lock
@@ -818,7 +818,7 @@ async def amerge_entities(
                     merged_relation = _merge_relation_attributes(
                         [existing_data, edge_data],
                         {
-                            "description": "concatenate",
+                            "description": Union[Union["concatenate",
                             "keywords": "join_unique",
                             "source_id": "join_unique",
                             "weight": "max",
@@ -826,7 +826,7 @@ async def amerge_entities(
                     )
                     relation_updates[relation_key]["data"] = merged_relation
                     logger.info(
-                        f"Merged duplicate relationship: {new_src} -> {new_tgt}"
+                        f"Merged duplicate relationship: {new_src} -> Union[{new_tgt}"
                     )
                 else:
                     relation_updates[relation_key] = {
@@ -1065,15 +1065,15 @@ async def get_entity_info(
     entities_vdb,
     entity_name: str,
     include_vector_data: bool = False,
-) -> dict[str, str | None | dict[str, str]]:
+) -> dict[str, str, None, dict[str], str]]]:
     """Get detailed information of an entity"""
 
     # Get information from the graph
     node_data = await chunk_entity_relation_graph.get_node(entity_name)
     source_id = node_data.get("source_id") if node_data else None
 
-    result: dict[str, str | None | dict[str, str]] = {
-        "entity_name": entity_name,
+    result: Union[dict[str, str, None, dict[str], str]]] = {
+        "entity_name": Union[Union[entity_name,
         "source_id": source_id,
         "graph_data": node_data,
     }
@@ -1093,14 +1093,14 @@ async def get_relation_info(
     src_entity: str,
     tgt_entity: str,
     include_vector_data: bool = False,
-) -> dict[str, str | None | dict[str, str]]:
+) -> Union[dict[str, str, None, dict[str], str]]]:
     """Get detailed information of a relationship"""
 
     # Get information from the graph
     edge_data = await chunk_entity_relation_graph.get_edge(src_entity, tgt_entity)
     source_id = edge_data.get("source_id") if edge_data else None
 
-    result: dict[str, str | None | dict[str, str]] = {
+    result: Union[dict[str, str, None, dict[str], str]]] = {
         "src_entity": src_entity,
         "tgt_entity": tgt_entity,
         "source_id": source_id,

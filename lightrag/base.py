@@ -11,6 +11,7 @@ from typing import (
     TypedDict,
     TypeVar,
     Callable,
+    Union,
 )
 from .utils import EmbeddingFunc
 from .types import KnowledgeGraph
@@ -142,13 +143,13 @@ class QueryParam:
     history_turns: int = int(os.getenv("HISTORY_TURNS", str(DEFAULT_HISTORY_TURNS)))
     """Number of complete conversation turns (user-assistant pairs) to consider in the response context."""
 
-    model_func: Callable[..., object] | None = None
+    model_func: Union[Callable[..., object], None] = None
     """Optional override for the LLM model function to use for this specific query.
     If provided, this will be used instead of the global model function.
     This allows using different models for different query modes.
     """
 
-    user_prompt: str | None = None
+    user_prompt: Union[str, None] = None
     """User-provided prompt for the query.
     If proivded, this will be use instead of the default vaulue from prompt template.
     """
@@ -254,7 +255,7 @@ class BaseVectorStorage(StorageNameSpace, ABC):
         """
 
     @abstractmethod
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> Union[dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:
@@ -309,7 +310,7 @@ class BaseKVStorage(StorageNameSpace, ABC):
     embedding_func: EmbeddingFunc
 
     @abstractmethod
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> Union[dict[str, Any], None]:
         """Get value by id"""
 
     @abstractmethod
@@ -398,7 +399,7 @@ class BaseGraphStorage(StorageNameSpace, ABC):
         """
 
     @abstractmethod
-    async def get_node(self, node_id: str) -> dict[str, str] | None:
+    async def get_node(self, node_id: str) -> Union[dict[str, str], None]:
         """Get node by its ID, returning only node properties.
 
         Args:
@@ -411,7 +412,7 @@ class BaseGraphStorage(StorageNameSpace, ABC):
     @abstractmethod
     async def get_edge(
         self, source_node_id: str, target_node_id: str
-    ) -> dict[str, str] | None:
+    ) -> Union[dict[str, str], None]:
         """Get edge properties between two nodes.
 
         Args:
@@ -423,7 +424,7 @@ class BaseGraphStorage(StorageNameSpace, ABC):
         """
 
     @abstractmethod
-    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]] | None:
+    async def get_node_edges(self, source_node_id: str) -> Union[list[tuple[str, str]], None]:
         """Get all edges connected to a node.
 
         Args:
@@ -697,13 +698,13 @@ class DocProcessingStatus:
     """ISO format timestamp when document was created"""
     updated_at: str
     """ISO format timestamp when document was last updated"""
-    track_id: str | None = None
+    track_id: Union[str, None] = None
     """Tracking ID for monitoring progress"""
-    chunks_count: int | None = None
+    chunks_count: Union[int, None] = None
     """Number of chunks after splitting, used for processing"""
-    chunks_list: list[str] | None = field(default_factory=list)
+    chunks_list: Union[list[str], None] = field(default_factory=list)
     """List of chunk IDs associated with this document, used for deletion"""
-    error_msg: str | None = None
+    error_msg: Union[str, None] = None
     """Error message if failed"""
     metadata: dict[str, Any] = field(default_factory=dict)
     """Additional metadata"""
@@ -732,7 +733,7 @@ class DocStatusStorage(BaseKVStorage, ABC):
     @abstractmethod
     async def get_docs_paginated(
         self,
-        status_filter: DocStatus | None = None,
+        status_filter: Union[DocStatus, None] = None,
         page: int = 1,
         page_size: int = 50,
         sort_field: str = "updated_at",
@@ -777,4 +778,4 @@ class DeletionResult:
     doc_id: str
     message: str
     status_code: int = 200
-    file_path: str | None = None
+    file_path: Union[str, None] = None

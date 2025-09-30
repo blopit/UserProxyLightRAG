@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Iterable, Union
 
 
 # All namespace should not be changed
@@ -20,7 +20,7 @@ class NameSpace:
     DOC_STATUS = "doc_status"
 
 
-def is_namespace(namespace: str, base_namespace: str | Iterable[str]):
+def is_namespace(namespace: Union[str, base_namespace: str, Iterable[str]]):
     if isinstance(base_namespace, str):
         return namespace.endswith(base_namespace)
     return any(is_namespace(namespace, ns) for ns in base_namespace)

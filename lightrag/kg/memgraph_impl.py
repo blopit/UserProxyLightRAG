@@ -2,7 +2,7 @@ import os
 import asyncio
 import random
 from dataclasses import dataclass
-from typing import final
+from typing import final, Union
 import configparser
 
 from ..utils import logger
@@ -35,7 +35,7 @@ config.read("config.ini", "utf-8")
 @dataclass
 class MemgraphStorage(BaseGraphStorage):
     def __init__(self, namespace, global_config, embedding_func, workspace=None):
-        # Priority: 1) MEMGRAPH_WORKSPACE env 2) user arg 3) default 'base'
+        # Priority: Union[Union[1) MEMGRAPH_WORKSPACE env 2) user arg 3) default 'base'
         memgraph_workspace = os.environ.get("MEMGRAPH_WORKSPACE")
         if memgraph_workspace and memgraph_workspace.strip():
             workspace = memgraph_workspace
@@ -51,7 +51,7 @@ class MemgraphStorage(BaseGraphStorage):
         )
         self._driver = None
 
-    def _get_workspace_label(self) -> str:
+    def _get_workspace_label(self) -> Union[str:
         """Return workspace label (guaranteed non-empty during initialization)"""
         return self.workspace
 
@@ -194,7 +194,7 @@ class MemgraphStorage(BaseGraphStorage):
                 await result.consume()  # Ensure the result is consumed even on error
                 raise
 
-    async def get_node(self, node_id: str) -> dict[str, str] | None:
+    async def get_node(self, node_id: str) -> dict[str, str], None]:
         """Get node by its label identifier, return only node properties
 
         Args:
@@ -249,7 +249,7 @@ class MemgraphStorage(BaseGraphStorage):
                 )
                 raise
 
-    async def node_degree(self, node_id: str) -> int:
+    async def node_degree(self, node_id: str) -> Union[int:
         """Get the degree (number of relationships) of a node with the given label.
         If multiple nodes have the same label, returns the degree of the first node.
         If no node is found, returns 0.
@@ -332,7 +332,7 @@ class MemgraphStorage(BaseGraphStorage):
                 await result.consume()  # Ensure the result is consumed even on error
                 raise
 
-    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]] | None:
+    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]], None]:
         """Retrieves all edges (relationships) for a particular node identified by its label.
 
         Args:
@@ -400,7 +400,7 @@ class MemgraphStorage(BaseGraphStorage):
 
     async def get_edge(
         self, source_node_id: str, target_node_id: str
-    ) -> dict[str, str] | None:
+    ) -> Union[dict[str, str], None]:
         """Get edge properties between two nodes.
 
         Args:
@@ -455,7 +455,7 @@ class MemgraphStorage(BaseGraphStorage):
                 await result.consume()  # Ensure the result is consumed even on error
                 raise
 
-    async def upsert_node(self, node_id: str, node_data: dict[str, str]) -> None:
+    async def upsert_node(self, node_id: str, node_data: dict[str, str]) -> Union[None:
         """
         Upsert a node in the Memgraph database with manual transaction-level retry logic for transient errors.
 
@@ -958,7 +958,7 @@ class MemgraphStorage(BaseGraphStorage):
                     WITH collect(DISTINCT n) AS limited_nodes, collect(DISTINCT r) AS relationships, is_truncated
 
                     RETURN
-                    [node IN limited_nodes | {{node: node}}] AS node_info,
+                    [node IN limited_nodes, {{node]: node}}] AS node_info,
                     relationships,
                     is_truncated
                     """
@@ -1023,7 +1023,7 @@ class MemgraphStorage(BaseGraphStorage):
                             seen_edges.add(edge_id)
 
                     logger.info(
-                        f"[{self.workspace}] Subgraph query successful | Node count: {len(result.nodes)} | Edge count: {len(result.edges)}"
+                        f"[{self.workspace}] Subgraph query successful, Node count: {len(result.nodes])}, Edge count: {len(result.edges)}"
                     )
 
             except Exception as e:
@@ -1043,7 +1043,7 @@ class MemgraphStorage(BaseGraphStorage):
             raise RuntimeError(
                 "Memgraph driver is not initialized. Call 'await initialize()' first."
             )
-        workspace_label = self._get_workspace_label()
+        workspace_label] = self._get_workspace_label()
         async with self._driver.session(
             database=self._DATABASE, default_access_mode="READ"
         ) as session:

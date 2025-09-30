@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { createSelectors } from '@/lib/utils'
 import { defaultQueryLabel } from '@/lib/constants'
 import { Message, QueryRequest } from '@/api/lightrag'
+import { sanitizeSrnInput } from '@/lib/srn'
 
 type Theme = 'dark' | 'light' | 'system'
 type Language = 'en' | 'zh' | 'fr' | 'ar' | 'zh_TW'
@@ -47,6 +48,11 @@ interface SettingsState {
   graphLayoutMaxIterations: number
   setGraphLayoutMaxIterations: (iterations: number) => void
 
+  graphSrn: string
+  graphSrnPrefix: string
+  setGraphSrn: (srn: string) => void
+  setGraphSrnPrefix: (prefix: string) => void
+
   // Retrieval settings
   queryLabel: string
   setQueryLabel: (queryLabel: string) => void
@@ -56,6 +62,8 @@ interface SettingsState {
 
   querySettings: Omit<QueryRequest, 'query'>
   updateQuerySettings: (settings: Partial<QueryRequest>) => void
+  documentSrn: string
+  setDocumentSrn: (srn: string) => void
 
   // Auth settings
   apiKey: string | null
@@ -99,6 +107,9 @@ const useSettingsStoreBase = create<SettingsState>()(
       backendMaxGraphNodes: null,
       graphLayoutMaxIterations: 15,
 
+      graphSrn: '',
+      graphSrnPrefix: '',
+
       queryLabel: defaultQueryLabel,
 
       enableHealthCheck: true,
@@ -124,8 +135,12 @@ const useSettingsStoreBase = create<SettingsState>()(
         stream: true,
         history_turns: 0,
         user_prompt: '',
-        enable_rerank: true
+        enable_rerank: true,
+        srn: '',
+        srn_prefix: ''
       },
+
+      documentSrn: '',
 
       setTheme: (theme: Theme) => set({ theme }),
 
@@ -142,6 +157,16 @@ const useSettingsStoreBase = create<SettingsState>()(
       setGraphLayoutMaxIterations: (iterations: number) =>
         set({
           graphLayoutMaxIterations: iterations
+        }),
+
+      setGraphSrn: (srn: string) =>
+        set({
+          graphSrn: sanitizeSrnInput(srn)
+        }),
+
+      setGraphSrnPrefix: (prefix: string) =>
+        set({
+          graphSrnPrefix: sanitizeSrnInput(prefix)
         }),
 
       setQueryLabel: (queryLabel: string) =>
@@ -189,10 +214,22 @@ const useSettingsStoreBase = create<SettingsState>()(
         // Filter out history_turns to prevent changes, always keep it as 0
         const filteredSettings = { ...settings }
         delete filteredSettings.history_turns
+
+        if (Object.prototype.hasOwnProperty.call(filteredSettings, 'srn')) {
+          const value = filteredSettings.srn as string | undefined
+          filteredSettings.srn = value ? sanitizeSrnInput(value) : ''
+        }
+
+        if (Object.prototype.hasOwnProperty.call(filteredSettings, 'srn_prefix')) {
+          const value = filteredSettings.srn_prefix as string | undefined
+          filteredSettings.srn_prefix = value ? sanitizeSrnInput(value) : ''
+        }
         set((state) => ({
           querySettings: { ...state.querySettings, ...filteredSettings, history_turns: 0 }
         }))
       },
+
+      setDocumentSrn: (srn: string) => set({ documentSrn: sanitizeSrnInput(srn) }),
 
       setShowFileName: (show: boolean) => set({ showFileName: show }),
       setShowLegend: (show: boolean) => set({ showLegend: show }),
@@ -201,7 +238,7 @@ const useSettingsStoreBase = create<SettingsState>()(
     {
       name: 'settings-storage',
       storage: createJSONStorage(() => localStorage),
-      version: 17,
+      version: 19,
       migrate: (state: any, version: number) => {
         if (version < 2) {
           state.showEdgeLabel = false
@@ -293,6 +330,17 @@ const useSettingsStoreBase = create<SettingsState>()(
           if (state.querySettings) {
             state.querySettings.history_turns = 0
           }
+        }
+        if (version < 18) {
+          state.documentSrn = ''
+          if (state.querySettings) {
+            state.querySettings.srn = ''
+            state.querySettings.srn_prefix = ''
+          }
+        }
+        if (version < 19) {
+          state.graphSrn = ''
+          state.graphSrnPrefix = ''
         }
         return state
       }

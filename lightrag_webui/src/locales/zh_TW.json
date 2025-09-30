@@ -16,7 +16,11 @@
     "themeToggle": {
       "switchToLight": "切換至淺色主題",
       "switchToDark": "切換至深色主題"
-    }
+    },
+    "scopeExact": "精確作用域",
+    "scopePrefix": "前綴作用域",
+    "scopeTooltipExact": "僅回傳 SRN 為 {{scope}} 的結果。",
+    "scopeTooltipPrefix": "僅回傳 SRN 以 {{scope}} 開頭的結果。"
   },
   "login": {
     "description": "請輸入您的帳號和密碼登入系統",
@@ -109,7 +113,12 @@
         "removeFile": "移除檔案",
         "uploadDescription": "您可以上傳{{isMultiple ? '多個' : count}}個檔案（每個檔案最大{{maxSize}}）",
         "duplicateFile": "檔案名稱與伺服器上的快取重複"
-      }
+      },
+      "srnLabel": "文件 SRN",
+      "srnTooltip": "為所有上傳的文件指定 SRN 作用域；留空則維持舊行為。",
+      "srnPlaceholder": "1.ws32.subject_type.subject_id",
+      "srnHelper": "SRN 中繼資料會寫入每個分段，以確保租戶隔離。",
+      "srnClear": "清除 SRN"
     },
     "documentManager": {
       "title": "文件管理",
@@ -338,7 +347,19 @@
       "andOthers": "還有 {count} 個",
       "refreshTooltip": "重載圖形數據(新增檔案後需重載)"
     },
-    "emptyGraph": "無數據(請重載圖形數據)"
+    "emptyGraph": "無數據(請重載圖形數據)",
+    "scope": {
+      "title": "圖譜作用域",
+      "tooltip": "將知識圖譜檢索限制在指定 SRN 內，留空則顯示全部資料。",
+      "srnExact": "精確 SRN",
+      "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearExact": "重設精確 SRN",
+      "srnPrefix": "SRN 前綴",
+      "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearPrefix": "重設 SRN 前綴",
+      "exactOverridesPrefix": "設定精確 SRN 時會覆蓋前綴過濾。",
+      "activeScopeLabel": "目前作用域：{{scope}}"
+    }
   },
   "retrievePanel": {
     "chatMessage": {
@@ -402,7 +423,20 @@
       "maxRelationTokens": "關係令牌數上限",
       "maxRelationTokensTooltip": "統一令牌控制系統中分配給關係上下文的最大令牌數",
       "maxTotalTokens": "總令牌數上限",
-      "maxTotalTokensTooltip": "整個查詢上下文的最大總令牌預算（實體+關係+文檔塊+系統提示）"
+      "maxTotalTokensTooltip": "整個查詢上下文的最大總令牌預算（實體+關係+文檔塊+系統提示）",
+      "maxTotalTokensPlaceholder": "輸入 max_total_tokens 值",
+      "scope": {
+        "srnExact": "精確 SRN",
+        "srnExactTooltip": "僅回傳符合該 SRN 的結果，需要包含工作區、主體類型、主體 ID 以及可選範圍。",
+        "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearExact": "清除精確 SRN",
+        "srnPrefix": "SRN 前綴",
+        "srnPrefixTooltip": "依 SRN 前綴進行階層過濾，例如 1.ws32.user.alice.proj_webapp。",
+        "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearPrefix": "清除 SRN 前綴",
+        "exactOverridesPrefix": "已設定精確 SRN，會覆蓋前綴過濾。若需使用前綴請清除其中之一。",
+        "activeScopeLabel": "目前作用域：{{scope}}"
+      }
     }
   },
   "apiSite": {
@@ -422,5 +456,20 @@
     "prevPage": "上一頁",
     "nextPage": "下一頁",
     "lastPage": "最後一頁"
+  },
+  "srn": {
+    "error": {
+      "generic": "SRN 作用域無效。",
+      "invalidOptionalScope": "可選作用域段必須以 proj_/thr_/top_ 開頭。",
+      "duplicateOptionalScope": "可選作用域段不得重複。",
+      "required": "請填寫 SRN。",
+      "tooLong": "SRN 超過 255 個字元。",
+      "missingSegments": "SRN 必須包含版本、工作區、主體類型與主體 ID。",
+      "invalidVersion": "SRN 版本必須為 1。",
+      "invalidWorkspace": "工作區段需為 32 位十六進位字串。",
+      "invalidSubjectType": "主體類型不合法。",
+      "invalidSubjectId": "主體 ID 僅能包含小寫字母、數字、底線或連字號。",
+      "prefixTooShort": "SRN 前綴至少需要包含版本與工作區。"
+    }
   }
 }

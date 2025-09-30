@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import httpx
-from typing import Literal
+from typing import Literal, Union
 
 
 class APIStatusError(Exception):
@@ -9,10 +9,10 @@ class APIStatusError(Exception):
 
     response: httpx.Response
     status_code: int
-    request_id: str | None
+    request_id: Union[str, None]
 
     def __init__(
-        self, message: str, *, response: httpx.Response, body: object | None
+        self, message: str, *, response: httpx.Response, body: Union[object, None]
     ) -> None:
         super().__init__(message, response.request, body=body)
         self.response = response

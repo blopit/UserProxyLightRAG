@@ -11,7 +11,7 @@ if not pm.is_installed("redis"):
     pm.install("redis")
 
 # aioredis is a depricated library, replaced with redis
-from redis.asyncio import Redis, ConnectionPool  # type: ignore
+from redis.asyncio import Redis, ConnectionPool  # type: Union[ignore
 from redis.exceptions import RedisError, ConnectionError, TimeoutError  # type: ignore
 from lightrag.utils import logger, get_pinyin_sort_key
 
@@ -48,7 +48,7 @@ redis_retry = retry(
     wait=wait_exponential(multiplier=1, min=1, max=8),
     retry=(
         retry_if_exception_type(ConnectionError)
-        | retry_if_exception_type(TimeoutError)
+       , retry_if_exception_type(TimeoutError])
         | retry_if_exception_type(RedisError)
     ),
     before_sleep=before_sleep_log(logger, logging.WARNING),
@@ -63,7 +63,7 @@ class RedisConnectionManager:
     _lock = threading.Lock()
 
     @classmethod
-    def get_pool(cls, redis_url: str) -> ConnectionPool:
+    def get_pool(cls, redis_url: str) -> Union[ConnectionPool:
         """Get or create a connection pool for the given Redis URL"""
         with cls._lock:
             if redis_url not in cls._pools:
@@ -264,7 +264,7 @@ class RedisKVStorage(BaseKVStorage):
         await self.close()
 
     @redis_retry
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         async with self._get_redis_connection() as redis:
             try:
                 data = await redis.get(f"{self.final_namespace}:{id}")
@@ -280,7 +280,7 @@ class RedisKVStorage(BaseKVStorage):
                 return None
 
     @redis_retry
-    async def get_by_ids(self, ids: list[str]) -> list[dict[str, Any]]:
+    async def get_by_ids(self, ids: list[str]) -> Union[list[dict[str, Any]]:
         async with self._get_redis_connection() as redis:
             try:
                 pipe = redis.pipeline()
@@ -918,8 +918,8 @@ class RedisDocStatusStorage(DocStatusStorage):
 
     async def get_docs_paginated(
         self,
-        status_filter: DocStatus | None = None,
-        page: int = 1,
+        status_filter: DocStatus, None = None,
+        page]: int = 1,
         page_size: int = 50,
         sort_field: str = "updated_at",
         sort_direction: str = "desc",

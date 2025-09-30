@@ -4,7 +4,7 @@ from functools import partial
 import asyncio
 import json
 import json_repair
-from typing import Any, AsyncIterator, overload, Literal
+from typing import Any, AsyncIterator, overload, Literal, Union
 from collections import Counter, defaultdict
 
 from .utils import (
@@ -63,7 +63,7 @@ load_dotenv(dotenv_path=".env", override=False)
 def chunking_by_token_size(
     tokenizer: Tokenizer,
     content: str,
-    split_by_character: str | None = None,
+    split_by_character: Union[str, None] = None,
     split_by_character_only: bool = False,
     overlap_token_size: int = 128,
     max_token_size: int = 1024,
@@ -121,7 +121,7 @@ async def _handle_entity_relation_summary(
     description_list: list[str],
     seperator: str,
     global_config: dict,
-    llm_response_cache: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
 ) -> tuple[str, bool]:
     """Handle entity relation description summary using map-reduce approach.
 
@@ -252,7 +252,7 @@ async def _summarize_descriptions(
     description_name: str,
     description_list: list[str],
     global_config: dict,
-    llm_response_cache: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
 ) -> str:
     """Helper function to summarize a list of descriptions using LLM.
 
@@ -478,7 +478,7 @@ async def _rebuild_knowledge_from_chunks(
     text_chunks_storage: BaseKVStorage,
     llm_response_cache: BaseKVStorage,
     global_config: dict[str, str],
-    pipeline_status: dict | None = None,
+    pipeline_status: Union[dict, None] = None,
     pipeline_status_lock=None,
 ) -> None:
     """Rebuild entity and relationship descriptions from cached extraction results with parallel processing
@@ -1291,7 +1291,7 @@ async def _merge_nodes_then_upsert(
     global_config: dict,
     pipeline_status: dict = None,
     pipeline_status_lock=None,
-    llm_response_cache: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
 ):
     """Get existing nodes from knowledge graph use name,if exists, merge data, else create, then upsert."""
     already_entity_types = []
@@ -1397,7 +1397,7 @@ async def _merge_edges_then_upsert(
     global_config: dict,
     pipeline_status: dict = None,
     pipeline_status_lock=None,
-    llm_response_cache: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
     added_entities: list = None,  # New parameter to track entities added during edge processing
 ):
     if src_id == tgt_id:
@@ -1584,7 +1584,7 @@ async def merge_nodes_and_edges(
     doc_id: str = None,
     pipeline_status: dict = None,
     pipeline_status_lock=None,
-    llm_response_cache: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
     current_file_number: int = 0,
     total_files: int = 0,
     file_path: str = "unknown_source",
@@ -2009,8 +2009,8 @@ async def extract_entities(
     global_config: dict[str, str],
     pipeline_status: dict = None,
     pipeline_status_lock=None,
-    llm_response_cache: BaseKVStorage | None = None,
-    text_chunks_storage: BaseKVStorage | None = None,
+    llm_response_cache: Union[BaseKVStorage, None] = None,
+    text_chunks_storage: Union[BaseKVStorage, None] = None,
 ) -> list:
     use_llm_func: callable = global_config["llm_model_func"]
     entity_extract_max_gleaning = global_config["entity_extract_max_gleaning"]
@@ -2242,8 +2242,8 @@ async def kg_query(
     text_chunks_db: BaseKVStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     chunks_vdb: BaseVectorStorage = None,
     return_raw_data: Literal[True] = False,
 ) -> dict[str, Any]: ...
@@ -2258,11 +2258,11 @@ async def kg_query(
     text_chunks_db: BaseKVStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     chunks_vdb: BaseVectorStorage = None,
     return_raw_data: Literal[False] = False,
-) -> str | AsyncIterator[str]: ...
+) -> Union[str, AsyncIterator[str]]: ...
 
 
 async def kg_query(
@@ -2273,11 +2273,11 @@ async def kg_query(
     text_chunks_db: BaseKVStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     chunks_vdb: BaseVectorStorage = None,
     return_raw_data: bool = False,
-) -> str | AsyncIterator[str] | dict[str, Any]:
+) -> Union[str, AsyncIterator[str], dict[str, Any]]:
     if not query:
         return PROMPTS["fail_response"]
 
@@ -2452,7 +2452,7 @@ async def get_keywords_from_query(
     query: str,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
 ) -> tuple[list[str], list[str]]:
     """
     Retrieves high-level and low-level keywords for RAG operations.
@@ -2484,7 +2484,7 @@ async def extract_keywords_only(
     text: str,
     param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
 ) -> tuple[list[str], list[str]]:
     """
     Extract high-level and low-level keywords from the given 'text' using the LLM.
@@ -3109,7 +3109,7 @@ async def _build_llm_context(
     return_raw_data: bool = False,
     entity_id_to_original: dict = None,
     relation_id_to_original: dict = None,
-) -> str | tuple[str, dict[str, Any]]:
+) -> Union[str, tuple[str, dict[str, Any]]]:
     """
     Build the final LLM context string with token processing.
     This includes dynamic token calculation and final chunk truncation.
@@ -3360,7 +3360,7 @@ async def _build_query_context(
     query_param: QueryParam,
     chunks_vdb: BaseVectorStorage = None,
     return_raw_data: bool = False,
-) -> str | tuple[str, dict[str, Any]]:
+) -> Union[str, tuple[str, dict[str, Any]]]:
     """
     Main query context building function using the new 4-stage architecture:
     1. Search -> 2. Truncate -> 3. Merge chunks -> 4. Build LLM context
@@ -4060,8 +4060,8 @@ async def naive_query(
     chunks_vdb: BaseVectorStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     return_raw_data: Literal[True] = True,
 ) -> dict[str, Any]: ...
 
@@ -4072,10 +4072,10 @@ async def naive_query(
     chunks_vdb: BaseVectorStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     return_raw_data: Literal[False] = False,
-) -> str | AsyncIterator[str]: ...
+) -> Union[str, AsyncIterator[str]]: ...
 
 
 async def naive_query(
@@ -4083,10 +4083,10 @@ async def naive_query(
     chunks_vdb: BaseVectorStorage,
     query_param: QueryParam,
     global_config: dict[str, str],
-    hashing_kv: BaseKVStorage | None = None,
-    system_prompt: str | None = None,
+    hashing_kv: Union[BaseKVStorage, None] = None,
+    system_prompt: Union[str, None] = None,
     return_raw_data: bool = False,
-) -> str | AsyncIterator[str] | dict[str, Any]:
+) -> Union[str, AsyncIterator[str], dict[str, Any]]:
     if query_param.model_func:
         use_model_func = query_param.model_func
     else:

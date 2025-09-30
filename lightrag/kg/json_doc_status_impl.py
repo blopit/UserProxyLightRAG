@@ -191,7 +191,7 @@ class JsonDocStatusStorage(DocStatusStorage):
 
     async def get_docs_paginated(
         self,
-        status_filter: DocStatus | None = None,
+        status_filter: Union[DocStatus, None] = None,
         page: int = 1,
         page_size: int = 50,
         sort_field: str = "updated_at",

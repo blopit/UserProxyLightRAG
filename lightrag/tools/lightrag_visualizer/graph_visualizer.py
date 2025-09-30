@@ -1,4 +1,4 @@
-from typing import Optional, Tuple, Dict, List
+from typing import Optional, Tuple, Dict, List, Union
 import numpy as np
 import networkx as nx
 import pipmaster as pm
@@ -33,7 +33,7 @@ class Node3D:
     """Class representing a 3D node in the graph"""
 
     def __init__(
-        self, position: glm.vec3, color: glm.vec3, label: str, size: float, idx: int
+        self, position: Union[Union[glm.vec3, color: glm.vec3, label: str, size: float, idx: int
     ):
         self.position = position
         self.color = color
@@ -255,8 +255,8 @@ class GraphViewer:
                         "Connections",
                         len(keys) + 1,
                         imgui.TableFlags_.borders
-                        | imgui.TableFlags_.row_bg
-                        | imgui.TableFlags_.resizable
+                       , imgui.TableFlags_.row_bg]
+                       , imgui.TableFlags_.resizable
                         | imgui.TableFlags_.hideable,
                     ):
                         imgui.table_setup_column("Node")
@@ -269,7 +269,7 @@ class GraphViewer:
                             imgui.table_set_column_index(0)
                             if imgui.selectable(str(neighbor), True)[0]:
                                 # Select neighbor node
-                                self.selected_node = self.id_node_map[neighbor]
+                                self.selected_node] = self.id_node_map[neighbor]
                                 self.position = self.selected_node.position - self.front
                             for idx, key in enumerate(keys):
                                 imgui.table_set_column_index(idx + 1)
@@ -511,7 +511,7 @@ class GraphViewer:
         self.sphere_pos_vbo = None
         self.sphere_index_buffer = None
 
-    def load_file(self, filepath: str):
+    def load_file(self, filepath: Union[str):
         """Load a GraphML file with error handling"""
         try:
             # Clear existing data
@@ -598,7 +598,7 @@ class GraphViewer:
 
         self.update_buffers()
 
-    def get_node_color(self, node_id: str) -> glm.vec3:
+    def get_node_color(self, node_id: str) -> Union[glm.vec3:
         """Get RGBA color based on community"""
         if self.communities and node_id in self.communities:
             comm_id = self.communities[node_id]
@@ -723,9 +723,9 @@ class GraphViewer:
         R = int(round(pixel[0] * 255))
         G = int(round(pixel[1] * 255))
         B = int(round(pixel[2] * 255))
-        index = (R << 16) | (G << 8) | B
+        index = (R << 16), (G << 8), B]
 
-        if index > len(self.nodes):
+        if index > len(self.nodes)]:
             return None
         return self.nodes[index]
 

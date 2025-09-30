@@ -1,7 +1,7 @@
 import os
 import time
 import asyncio
-from typing import Any, final
+from typing import Any, final, Union
 import json
 import numpy as np
 from dataclasses import dataclass
@@ -93,7 +93,7 @@ class FaissVectorDBStorage(BaseVectorStorage):
                 self.storage_updated.value = False
             return self._index
 
-    async def upsert(self, data: dict[str, dict[str, Any]]) -> None:
+    async def upsert(self, data: dict[str, dict[str, Any]]) -> Union[None:
         """
         Insert or update vectors in the Faiss index.
 
@@ -411,7 +411,7 @@ class FaissVectorDBStorage(BaseVectorStorage):
 
         return True  # Return success
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

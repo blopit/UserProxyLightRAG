@@ -11,6 +11,7 @@ import { ChatMessage, MessageWithError } from '@/components/retrieval/ChatMessag
 import { EraserIcon, SendIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { QueryMode } from '@/api/lightrag'
+import { validateSrn, validateSrnPrefix } from '@/lib/srn'
 
 // Helper function to generate unique IDs with browser compatibility
 const generateUniqueId = () => {
@@ -126,6 +127,26 @@ export default function RetrievalTesting() {
 
       // Clear error message
       setInputError('')
+
+      const settingsState = useSettingsStore.getState()
+      const srnExact = settingsState.querySettings.srn ?? ''
+      const srnPrefix = settingsState.querySettings.srn_prefix ?? ''
+
+      if (srnExact) {
+        const validation = validateSrn(srnExact)
+        if (!validation.valid) {
+          setInputError(t(validation.error ?? 'srn.error.generic'))
+          return
+        }
+      }
+
+      if (srnPrefix) {
+        const validation = validateSrnPrefix(srnPrefix)
+        if (!validation.valid) {
+          setInputError(t(validation.error ?? 'srn.error.generic'))
+          return
+        }
+      }
 
       // Reset thinking timer state for new query to prevent confusion
       thinkingStartTime.current = null
@@ -257,9 +278,13 @@ export default function RetrievalTesting() {
       }
 
       // Prepare query parameters
-      const state = useSettingsStore.getState()
+      const state = settingsState
+      const srnForQuery = srnExact || ''
+      const srnPrefixForQuery = srnForQuery ? '' : (srnPrefix || '')
       const queryParams = {
         ...state.querySettings,
+        srn: srnForQuery,
+        srn_prefix: srnPrefixForQuery,
         query: actualQuery,
         conversation_history: prevMessages
           .filter((m) => m.isError !== true)

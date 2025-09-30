@@ -1,7 +1,7 @@
 import asyncio
 import os
 from dataclasses import dataclass
-from typing import Any, final
+from typing import Any, final, Union
 import numpy as np
 
 from lightrag.base import BaseVectorStorage
@@ -108,7 +108,7 @@ class ChromaVectorDBStorage(BaseVectorStorage):
             logger.error(f"ChromaDB initialization failed: {str(e)}")
             raise
 
-    async def upsert(self, data: dict[str, dict[str, Any]]) -> None:
+    async def upsert(self, data: dict[str, dict[str, Any]]) -> Union[None:
         logger.debug(f"Inserting {len(data)} to {self.namespace}")
         if not data:
             return
@@ -244,7 +244,7 @@ class ChromaVectorDBStorage(BaseVectorStorage):
             logger.error(f"Error during prefix search in ChromaDB: {str(e)}")
             raise
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

@@ -108,6 +108,10 @@ export type QueryRequest = {
   query: string
   /** Specifies the retrieval mode. */
   mode: QueryMode
+  /** Exact SRN scope to filter against. */
+  srn?: string
+  /** SRN prefix scope for hierarchical filtering. */
+  srn_prefix?: string
   /** If True, only returns the retrieved context without generating a response. */
   only_need_context?: boolean
   /** If True, only returns the generated prompt without producing a response. */
@@ -308,9 +312,23 @@ axiosInstance.interceptors.response.use(
 export const queryGraphs = async (
   label: string,
   maxDepth: number,
-  maxNodes: number
+  maxNodes: number,
+  srn?: string,
+  srnPrefix?: string
 ): Promise<LightragGraphType> => {
-  const response = await axiosInstance.get(`/graphs?label=${encodeURIComponent(label)}&max_depth=${maxDepth}&max_nodes=${maxNodes}`)
+  const params = new URLSearchParams({
+    label,
+    max_depth: String(maxDepth),
+    max_nodes: String(maxNodes),
+  })
+
+  if (srn) {
+    params.append('srn', srn)
+  } else if (srnPrefix) {
+    params.append('srn_prefix', srnPrefix)
+  }
+
+  const response = await axiosInstance.get(`/graphs?${params.toString()}`)
   return response.data
 }
 
@@ -548,12 +566,21 @@ export const insertTexts = async (texts: string[]): Promise<DocActionResponse> =
   return response.data
 }
 
+export type UploadDocumentOptions = {
+  srn?: string
+  onUploadProgress?: (percentCompleted: number) => void
+}
+
 export const uploadDocument = async (
   file: File,
-  onUploadProgress?: (percentCompleted: number) => void
+  options: UploadDocumentOptions = {}
 ): Promise<DocActionResponse> => {
   const formData = new FormData()
   formData.append('file', file)
+
+  if (options.srn) {
+    formData.append('srn', options.srn)
+  }
 
   const response = await axiosInstance.post('/documents/upload', formData, {
     headers: {
@@ -561,24 +588,32 @@ export const uploadDocument = async (
     },
     // prettier-ignore
     onUploadProgress:
-      onUploadProgress !== undefined
+      options.onUploadProgress !== undefined
         ? (progressEvent) => {
           const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total!)
-          onUploadProgress(percentCompleted)
+          options.onUploadProgress?.(percentCompleted)
         }
         : undefined
   })
   return response.data
 }
 
+export type BatchUploadDocumentsOptions = {
+  srn?: string
+  onUploadProgress?: (fileName: string, percentCompleted: number) => void
+}
+
 export const batchUploadDocuments = async (
   files: File[],
-  onUploadProgress?: (fileName: string, percentCompleted: number) => void
+  options: BatchUploadDocumentsOptions = {}
 ): Promise<DocActionResponse[]> => {
   return await Promise.all(
     files.map(async (file) => {
-      return await uploadDocument(file, (percentCompleted) => {
-        onUploadProgress?.(file.name, percentCompleted)
+      return await uploadDocument(file, {
+        srn: options.srn,
+        onUploadProgress: options.onUploadProgress
+          ? (percentCompleted) => options.onUploadProgress?.(file.name, percentCompleted)
+          : undefined
       })
     })
   )

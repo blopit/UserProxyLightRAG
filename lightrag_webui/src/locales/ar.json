@@ -16,7 +16,11 @@
     "themeToggle": {
       "switchToLight": "التحويل إلى السمة الفاتحة",
       "switchToDark": "التحويل إلى السمة الداكنة"
-    }
+    },
+    "scopeExact": "Exact Scope",
+    "scopePrefix": "Prefix Scope",
+    "scopeTooltipExact": "Query results are limited to SRN {{scope}}.",
+    "scopeTooltipPrefix": "Query results are limited to SRNs starting with {{scope}}."
   },
   "login": {
     "description": "الرجاء إدخال حسابك وكلمة المرور لتسجيل الدخول إلى النظام",
@@ -109,7 +113,12 @@
         "removeFile": "إزالة الملف",
         "uploadDescription": "يمكنك رفع {{isMultiple ? 'عدة' : count}} ملفات (حتى {{maxSize}} لكل منها)",
         "duplicateFile": "اسم الملف موجود بالفعل في ذاكرة التخزين المؤقت للخادم"
-      }
+      },
+      "srnLabel": "Document SRN",
+      "srnTooltip": "Apply this SRN scope to every uploaded document. Leave empty for legacy behaviour.",
+      "srnPlaceholder": "1.ws32.subject_type.subject_id",
+      "srnHelper": "The SRN metadata is stored with each chunk to preserve tenant isolation.",
+      "srnClear": "Clear SRN"
     },
     "documentManager": {
       "title": "إدارة المستندات",
@@ -338,7 +347,19 @@
       "andOthers": "و {{count}} آخرون",
       "refreshTooltip": "إعادة تحميل البيانات (بعد إضافة الملف)"
     },
-    "emptyGraph": "فارغ (حاول إعادة التحميل)"
+    "emptyGraph": "فارغ (حاول إعادة التحميل)",
+    "scope": {
+      "title": "نطاق الرسم البياني",
+      "tooltip": "حَدِّد استرجاع الرسم البياني بسلسلة SRN معينة. اتركه فارغًا لعرض كل البيانات.",
+      "srnExact": "SRN مطابق",
+      "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearExact": "إعادة تعيين SRN المطابق",
+      "srnPrefix": "بادئة SRN",
+      "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+      "clearPrefix": "إعادة تعيين بادئة SRN",
+      "exactOverridesPrefix": "يتجاوز SRN المطابق أي ترشيح بالبادئة.",
+      "activeScopeLabel": "النطاق الحالي: {{scope}}"
+    }
   },
   "retrievePanel": {
     "chatMessage": {
@@ -402,7 +423,20 @@
       "userPromptTooltip": "تقديم متطلبات استجابة إضافية إلى نموذج اللغة الكبير (غير متعلقة بمحتوى الاستعلام، فقط لمعالجة المخرجات).",
       "userPromptPlaceholder": "أدخل مطالبة مخصصة (اختياري)",
       "enableRerank": "تمكين إعادة الترتيب",
-      "enableRerankTooltip": "تمكين إعادة ترتيب أجزاء النص المسترجعة. إذا كان True ولكن لم يتم تكوين نموذج إعادة الترتيب، فسيتم إصدار تحذير. افتراضي True."
+      "enableRerankTooltip": "تمكين إعادة ترتيب أجزاء النص المسترجعة. إذا كان True ولكن لم يتم تكوين نموذج إعادة الترتيب، فسيتم إصدار تحذير. افتراضي True.",
+      "maxTotalTokensPlaceholder": "أدخل قيمة max_total_tokens",
+      "scope": {
+        "srnExact": "Exact SRN",
+        "srnExactTooltip": "Restrict results to the exact SRN (workspace, subject type, subject id, optional scopes).",
+        "srnExactPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearExact": "Clear exact SRN",
+        "srnPrefix": "SRN Prefix",
+        "srnPrefixTooltip": "Filter results by SRN prefix for hierarchical scopes, e.g. 1.ws32.user.alice.proj_webapp.",
+        "srnPrefixPlaceholder": "1.ws32.subject_type.subject_id",
+        "clearPrefix": "Clear SRN prefix",
+        "exactOverridesPrefix": "Exact SRN overrides prefix filtering. Clear one to avoid confusion.",
+        "activeScopeLabel": "Current scope: {{scope}}"
+      }
     }
   },
   "apiSite": {
@@ -422,5 +456,20 @@
     "prevPage": "الصفحة السابقة",
     "nextPage": "الصفحة التالية",
     "lastPage": "الصفحة الأخيرة"
+  },
+  "srn": {
+    "error": {
+      "generic": "Invalid SRN scope.",
+      "invalidOptionalScope": "Optional scope segments must start with proj_, thr_, or top_.",
+      "duplicateOptionalScope": "Optional scope segment cannot appear more than once.",
+      "required": "SRN value is required.",
+      "tooLong": "SRN exceeds maximum length (255 characters).",
+      "missingSegments": "SRN must include version, workspace, subject type, and subject id.",
+      "invalidVersion": "SRN version must be 1.",
+      "invalidWorkspace": "Workspace segment must be a 32-character hex string.",
+      "invalidSubjectType": "Subject type is not allowed.",
+      "invalidSubjectId": "Subject id must contain lowercase letters, numbers, underscores, or hyphens.",
+      "prefixTooShort": "SRN prefix must include at least version and workspace."
+    }
   }
 }

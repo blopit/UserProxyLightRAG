@@ -2,7 +2,7 @@ import asyncio
 import base64
 import os
 import zlib
-from typing import Any, final
+from typing import Any, final, Union
 from dataclasses import dataclass
 import numpy as np
 import time
@@ -292,7 +292,7 @@ class NanoVectorDBStorage(BaseVectorStorage):
 
         return True  # Return success
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> Union[dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

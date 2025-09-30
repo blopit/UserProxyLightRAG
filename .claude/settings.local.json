@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest tests/unit/test_srn_core.py -v)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(find:*)",
+      "Bash(git checkout:*)",
+      "Bash(sed:*)",
+      "Bash(env)",
+      "Bash(export LIGHTRAG_API_KEY=17545703)",
+      "Bash(export LLM_BINDING=openai)",
+      "Bash(export LLM_MODEL=gpt-4.1-nano)",
+      "Bash(export:*)",
+      "Bash(export EMBEDDING_BINDING=openai)",
+      "Bash(export EMBEDDING_MODEL=text-embedding-3-small)",
+      "Bash(export EMBEDDING_DIM=1536)",
+      "Bash(export EMBEDDING_BINDING_HOST=https://api.openai.com/v1)",
+      "Bash(curl:*)",
+      "Bash(source:*)",
+      "Bash(/Library/Frameworks/Python.framework/Versions/3.10/bin/python3.10 -m venv lightrag_py310)",
+      "Bash(pkill:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs kill:*)",
+      "Bash(grep:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

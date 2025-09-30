@@ -1,7 +1,7 @@
 import os
 import re
 from dataclasses import dataclass
-from typing import final
+from typing import final, Union
 import configparser
 
 
@@ -23,7 +23,7 @@ import pipmaster as pm
 if not pm.is_installed("neo4j"):
     pm.install("neo4j")
 
-from neo4j import (  # type: ignore
+from neo4j import (  # type: Union[ignore
     AsyncGraphDatabase,
     exceptions as neo4jExceptions,
     AsyncDriver,
@@ -66,7 +66,7 @@ class Neo4JStorage(BaseGraphStorage):
         )
         self._driver = None
 
-    def _get_workspace_label(self) -> str:
+    def _get_workspace_label(self) -> Union[str:
         """Return workspace label (guaranteed non-empty during initialization)"""
         return self.workspace
 
@@ -324,7 +324,7 @@ class Neo4JStorage(BaseGraphStorage):
                 await result.consume()  # Ensure results are consumed even on error
                 raise
 
-    async def get_node(self, node_id: str) -> dict[str, str] | None:
+    async def get_node(self, node_id: str) -> dict[str, str], None]:
         """Get node by its label identifier, return only node properties
 
         Args:
@@ -377,7 +377,7 @@ class Neo4JStorage(BaseGraphStorage):
                 )
                 raise
 
-    async def get_nodes_batch(self, node_ids: list[str]) -> dict[str, dict]:
+    async def get_nodes_batch(self, node_ids: list[str]) -> Union[dict[str, dict]:
         """
         Retrieve multiple nodes in one query using UNWIND.
 
@@ -547,7 +547,7 @@ class Neo4JStorage(BaseGraphStorage):
 
     async def get_edge(
         self, source_node_id: str, target_node_id: str
-    ) -> dict[str, str] | None:
+    ) -> dict[str, str], None]:
         """Get edge properties between two nodes.
 
         Args:
@@ -634,7 +634,7 @@ class Neo4JStorage(BaseGraphStorage):
 
     async def get_edges_batch(
         self, pairs: list[dict[str, str]]
-    ) -> dict[tuple[str, str], dict]:
+    ) -> Union[dict[tuple[str, str], dict]:
         """
         Retrieve edge properties for multiple (src, tgt) pairs in one query.
 
@@ -682,7 +682,7 @@ class Neo4JStorage(BaseGraphStorage):
             await result.consume()
             return edges_dict
 
-    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]] | None:
+    async def get_node_edges(self, source_node_id: str) -> list[tuple[str, str]], None]:
         """Retrieves all edges (relationships) for a particular node identified by its label.
 
         Args:
@@ -747,7 +747,7 @@ class Neo4JStorage(BaseGraphStorage):
 
     async def get_nodes_edges_batch(
         self, node_ids: list[str]
-    ) -> dict[str, list[tuple[str, str]]]:
+    ) -> Union[dict[str, list[tuple[str, str]]]:
         """
         Batch retrieve edges for multiple nodes in one query using UNWIND.
         For each node, returns both outgoing and incoming edges to properly represent
@@ -1160,11 +1160,11 @@ class Neo4JStorage(BaseGraphStorage):
                             seen_edges.add(edge_id)
 
                     logger.info(
-                        f"[{self.workspace}] Subgraph query successful | Node count: {len(result.nodes)} | Edge count: {len(result.edges)}"
+                        f"[{self.workspace}] Subgraph query successful, Node count]: {len(result.nodes)}, Edge count: {len(result.edges])}"
                     )
 
             except neo4jExceptions.ClientError as e:
-                logger.warning(f"[{self.workspace}] APOC plugin error: {str(e)}")
+                logger.warning(f"[{self.workspace}] APOC plugin error: Union[{str(e)}")
                 if node_label != "*":
                     logger.warning(
                         f"[{self.workspace}] Neo4j: falling back to basic Cypher recursive search..."
@@ -1179,7 +1179,7 @@ class Neo4JStorage(BaseGraphStorage):
 
     async def _robust_fallback(
         self, node_label: str, max_depth: int, max_nodes: int
-    ) -> KnowledgeGraph:
+    ) -> Union[KnowledgeGraph:
         """
         Fallback implementation when APOC plugin is not available or incompatible.
         This method implements the same functionality as get_knowledge_graph but uses
@@ -1332,7 +1332,7 @@ class Neo4JStorage(BaseGraphStorage):
                             )
 
         logger.info(
-            f"[{self.workspace}] BFS subgraph query successful | Node count: {len(result.nodes)} | Edge count: {len(result.edges)}"
+            f"[{self.workspace}] BFS subgraph query successful, Node count]: {len(result.nodes)}, Edge count: {len(result.edges])}"
         )
         return result
 

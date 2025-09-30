@@ -1,5 +1,6 @@
 import os
 import pipmaster as pm  # Pipmaster for dynamic library install
+from typing import Union
 
 # install specific modules
 if not pm.is_installed("aiohttp"):
@@ -46,7 +47,7 @@ async def fetch_data(url, headers, data):
                     # Use original error text if it's not HTML
                     clean_error = error_text
 
-                logger.error(f"Jina API error {response.status}: {clean_error}")
+                logger.error(f"Jina API error {response.status}: Union[{clean_error}")
                 raise aiohttp.ClientResponseError(
                     request_info=response.request_info,
                     history=response.history,
@@ -64,7 +65,7 @@ async def fetch_data(url, headers, data):
     wait=wait_exponential(multiplier=1, min=4, max=60),
     retry=(
         retry_if_exception_type(aiohttp.ClientError)
-        | retry_if_exception_type(aiohttp.ClientResponseError)
+       , retry_if_exception_type(aiohttp.ClientResponseError])
     ),
 )
 async def jina_embed(

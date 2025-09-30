@@ -84,7 +84,7 @@ class QueryRequest(BaseModel):
         description="Number of complete conversation turns (user-assistant pairs) to consider in the response context.",
     )
 
-    ids: list[str] | None = Field(
+    ids: Optional[list[str]] = Field(
         default=None, description="List of ids to filter the results."
     )
 
@@ -106,8 +106,8 @@ class QueryRequest(BaseModel):
     @field_validator("conversation_history", mode="after")
     @classmethod
     def conversation_history_role_check(
-        cls, conversation_history: List[Dict[str, Any]] | None
-    ) -> List[Dict[str, Any]] | None:
+        cls, conversation_history: Optional[List[Dict[str, Any]]]
+    ) -> Optional[List[Dict[str, Any]]]:
         if conversation_history is None:
             return None
         for msg in conversation_history:

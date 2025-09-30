@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import Button from '@/components/ui/Button'
 import { SiteInfo, webuiPrefix } from '@/lib/constants'
 import AppSettings from '@/components/AppSettings'
@@ -9,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { navigationService } from '@/services/navigation'
 import { ZapIcon, GithubIcon, LogOutIcon } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/Tooltip'
+import { formatSrnShort, isEmptySrn } from '@/lib/srn'
 
 interface NavigationTabProps {
   value: string
@@ -57,6 +59,34 @@ function TabsNavigation() {
 export default function SiteHeader() {
   const { t } = useTranslation()
   const { isGuestMode, coreVersion, apiVersion, username, webuiTitle, webuiDescription } = useAuthStore()
+  const querySettings = useSettingsStore.use.querySettings()
+
+  const scopeInfo = useMemo(() => {
+    const srnExact = querySettings.srn ?? ''
+    const srnPrefix = querySettings.srn_prefix ?? ''
+
+    if (!isEmptySrn(srnExact)) {
+      return {
+        display: formatSrnShort(srnExact),
+        tooltip: srnExact,
+        type: 'exact' as const
+      }
+    }
+
+    if (!isEmptySrn(srnPrefix)) {
+      return {
+        display: `${srnPrefix}*`,
+        tooltip: srnPrefix,
+        type: 'prefix' as const
+      }
+    }
+
+    return {
+      display: '',
+      tooltip: '',
+      type: 'none' as const
+    }
+  }, [querySettings.srn, querySettings.srn_prefix])
 
   const versionDisplay = (coreVersion && apiVersion)
     ? `${coreVersion}/${apiVersion}`
@@ -96,6 +126,27 @@ export default function SiteHeader() {
 
       <div className="flex h-10 flex-1 items-center justify-center">
         <TabsNavigation />
+        {scopeInfo.type !== 'none' && scopeInfo.display && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="ml-3 flex items-center gap-2 rounded-full border border-emerald-400/60 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-600 dark:border-emerald-300/40 dark:bg-emerald-300/10 dark:text-emerald-200">
+                  <span className="font-medium">
+                    {scopeInfo.type === 'exact'
+                      ? t('header.scopeExact')
+                      : t('header.scopePrefix')}
+                  </span>
+                  <span className="font-mono text-[11px]">{scopeInfo.display}</span>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {scopeInfo.type === 'exact'
+                  ? t('header.scopeTooltipExact', { scope: scopeInfo.tooltip })
+                  : t('header.scopeTooltipPrefix', { scope: scopeInfo.tooltip })}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
         {isGuestMode && (
           <div className="ml-2 self-center px-2 py-1 text-xs bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 rounded-md">
             {t('login.guestMode', 'Guest Mode')}

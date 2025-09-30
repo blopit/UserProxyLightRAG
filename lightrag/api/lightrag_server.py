@@ -225,10 +225,10 @@ def create_app(args):
             # Only run auto scan when no other process started it first
             if should_start_autoscan:
                 # Create background task
-                task = asyncio.create_task(run_scanning_process(rag, doc_manager))
-                app.state.background_tasks.add(task)
-                task.add_done_callback(app.state.background_tasks.discard)
-                logger.info(f"Process {os.getpid()} auto scan task started at startup.")
+                # task = asyncio.create_task(run_scanning_process(rag, doc_manager))  # Disabled for Python 3.9
+                # app.state.background_tasks.add(task)
+                # task.add_done_callback(app.state.background_tasks.discard)
+                logger.info(f"Process {os.getpid()} auto scan disabled for Python 3.9 compatibility.")
 
             ASCIIColors.green("\nServer is ready to accept connections! 🚀\n")
 

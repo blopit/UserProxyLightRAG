@@ -16,7 +16,11 @@
     "themeToggle": {
       "switchToLight": "Passer au thème clair",
       "switchToDark": "Passer au thème sombre"
-    }
+    },
+    "scopeExact": "Portée exacte",
+    "scopePrefix": "Portée préfixe",
+    "scopeTooltipExact": "Résultats limités au SRN {{scope}}.",
+    "scopeTooltipPrefix": "Résultats limités aux SRN commençant par {{scope}}."
   },
   "login": {
     "description": "Veuillez entrer votre compte et mot de passe pour vous connecter au système",
@@ -109,7 +113,12 @@
         "removeFile": "Supprimer le fichier",
         "uploadDescription": "Vous pouvez télécharger {{isMultiple ? 'plusieurs' : count}} fichiers (jusqu'à {{maxSize}} chacun)",
         "duplicateFile": "Le nom du fichier existe déjà dans le cache du serveur"
-      }
+      },
+      "srnLabel": "SRN du document",
+      "srnTooltip": "Associer cette portée SRN à chaque document importé. Laisser vide pour le comportement historique.",
+      "srnPlaceholder": "1.ws32.type_sujet.id_sujet",
+      "srnHelper": "Le SRN est stocké avec chaque fragment pour garantir l’isolation multi-tenant.",
+      "srnClear": "Effacer le SRN"
     },
     "documentManager": {
       "title": "Gestion des documents",
@@ -338,7 +347,19 @@
       "andOthers": "Et {{count}} autres",
       "refreshTooltip": "Recharger les données (Après l'ajout de fichier)"
     },
-    "emptyGraph": "Vide (Essayez de recharger)"
+    "emptyGraph": "Vide (Essayez de recharger)",
+    "scope": {
+      "title": "Portée du graphe",
+      "tooltip": "Limite l’exploration du graphe à un SRN donné. Laissez vide pour afficher toutes les données.",
+      "srnExact": "SRN exact",
+      "srnExactPlaceholder": "1.ws32.type_sujet.id_sujet",
+      "clearExact": "Réinitialiser le SRN exact",
+      "srnPrefix": "Préfixe SRN",
+      "srnPrefixPlaceholder": "1.ws32.type_sujet.id",
+      "clearPrefix": "Réinitialiser le préfixe SRN",
+      "exactOverridesPrefix": "Un SRN exact prime sur le filtrage par préfixe.",
+      "activeScopeLabel": "Portée actuelle : {{scope}}"
+    }
   },
   "retrievePanel": {
     "chatMessage": {
@@ -402,7 +423,20 @@
       "userPromptTooltip": "Fournir des exigences de réponse supplémentaires au LLM (sans rapport avec le contenu de la requête, uniquement pour le traitement de sortie).",
       "userPromptPlaceholder": "Entrez une invite personnalisée (facultatif)",
       "enableRerank": "Activer le Reclassement",
-      "enableRerankTooltip": "Active le reclassement pour les fragments de texte récupérés. Si True mais qu'aucun modèle de reclassement n'est configuré, un avertissement sera émis. True par défaut."
+      "enableRerankTooltip": "Active le reclassement pour les fragments de texte récupérés. Si True mais qu'aucun modèle de reclassement n'est configuré, un avertissement sera émis. True par défaut.",
+      "maxTotalTokensPlaceholder": "Saisir la valeur max_total_tokens",
+      "scope": {
+        "srnExact": "SRN exact",
+        "srnExactTooltip": "Limite les résultats à ce SRN complet (workspace, type et identifiant, plus les portées optionnelles).",
+        "srnExactPlaceholder": "1.ws32.type_sujet.id_sujet",
+        "clearExact": "Effacer le SRN exact",
+        "srnPrefix": "Préfixe SRN",
+        "srnPrefixTooltip": "Filtrage hiérarchique par préfixe SRN, ex. 1.ws32.user.alice.proj_webapp.",
+        "srnPrefixPlaceholder": "1.ws32.type_sujet.id",
+        "clearPrefix": "Effacer le préfixe SRN",
+        "exactOverridesPrefix": "Le SRN exact remplace le filtrage par préfixe. Supprimez l’un des deux.",
+        "activeScopeLabel": "Portée actuelle : {{scope}}"
+      }
     }
   },
   "apiSite": {
@@ -422,5 +456,20 @@
     "prevPage": "Page précédente",
     "nextPage": "Page suivante",
     "lastPage": "Dernière page"
+  },
+  "srn": {
+    "error": {
+      "generic": "SRN invalide.",
+      "invalidOptionalScope": "Les segments optionnels doivent commencer par proj_, thr_ ou top_.",
+      "duplicateOptionalScope": "Segment optionnel dupliqué.",
+      "required": "SRN requis.",
+      "tooLong": "SRN trop long (255 caractères max).",
+      "missingSegments": "Le SRN doit inclure version, workspace, type et identifiant.",
+      "invalidVersion": "La version du SRN doit être 1.",
+      "invalidWorkspace": "Le workspace doit être une chaîne hexadécimale de 32 caractères.",
+      "invalidSubjectType": "Type de sujet non autorisé.",
+      "invalidSubjectId": "L’identifiant doit contenir des minuscules, chiffres, soulignés ou tirets.",
+      "prefixTooShort": "Le préfixe SRN doit inclure au moins la version et le workspace."
+    }
   }
 }

@@ -1,6 +1,6 @@
 import asyncio
 import os
-from typing import Any, final
+from typing import Any, final, Union
 from dataclasses import dataclass
 import numpy as np
 from lightrag.utils import logger, compute_mdhash_id
@@ -22,7 +22,7 @@ config.read("config.ini", "utf-8")
 @final
 @dataclass
 class MilvusVectorDBStorage(BaseVectorStorage):
-    def _create_schema_for_namespace(self) -> CollectionSchema:
+    def _create_schema_for_namespace(self) -> Union[CollectionSchema:
         """Create schema based on the current instance's namespace"""
 
         # Get vector dimension from embedding_func
@@ -1189,7 +1189,7 @@ class MilvusVectorDBStorage(BaseVectorStorage):
                 f"[{self.workspace}] Error while deleting vectors from {self.namespace}: {e}"
             )
 
-    async def get_by_id(self, id: str) -> dict[str, Any] | None:
+    async def get_by_id(self, id: str) -> dict[str, Any], None]:
         """Get vector data by its ID
 
         Args:

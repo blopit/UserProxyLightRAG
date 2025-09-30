@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { FileRejection } from 'react-dropzone'
 import Button from '@/components/ui/Button'
 import {
@@ -13,8 +13,12 @@ import FileUploader from '@/components/ui/FileUploader'
 import { toast } from 'sonner'
 import { errorMessage } from '@/lib/utils'
 import { uploadDocument } from '@/api/lightrag'
+import Input from '@/components/ui/Input'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/Tooltip'
+import { useSettingsStore } from '@/stores/settings'
+import { validateSrn, type SrnValidationResult } from '@/lib/srn'
 
-import { UploadIcon } from 'lucide-react'
+import { UploadIcon, Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 interface UploadDocumentsDialogProps {
@@ -27,6 +31,15 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
   const [isUploading, setIsUploading] = useState(false)
   const [progresses, setProgresses] = useState<Record<string, number>>({})
   const [fileErrors, setFileErrors] = useState<Record<string, string>>({})
+  const documentSrn = useSettingsStore.use.documentSrn()
+  const setDocumentSrn = useSettingsStore((state) => state.setDocumentSrn)
+
+  const srnValidation = useMemo<SrnValidationResult>(() => {
+    if (!documentSrn) {
+      return { valid: true }
+    }
+    return validateSrn(documentSrn)
+  }, [documentSrn])
 
   const handleRejectedFiles = useCallback(
     (rejectedFiles: FileRejection[]) => {
@@ -77,6 +90,11 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
         // Track errors locally to ensure we have the final state
         const uploadErrors: Record<string, string> = {}
 
+        if (!srnValidation.valid) {
+          toast.error(t(srnValidation.error ?? 'srn.error.generic'), { id: toastId })
+          return
+        }
+
         // Create a collator that supports Chinese sorting
         const collator = new Intl.Collator(['zh-CN', 'en'], {
           sensitivity: 'accent',  // consider basic characters, accents, and case
@@ -85,6 +103,8 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
         const sortedFiles = [...filesToUpload].sort((a, b) =>
           collator.compare(a.name, b.name)
         );
+
+        const srnForUpload = documentSrn || undefined
 
         // Upload files in sequence, not parallel
         for (const file of sortedFiles) {
@@ -95,12 +115,15 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
               [file.name]: 0
             }))
 
-            const result = await uploadDocument(file, (percentCompleted: number) => {
-              console.debug(t('documentPanel.uploadDocuments.single.uploading', { name: file.name, percent: percentCompleted }))
-              setProgresses((pre) => ({
-                ...pre,
-                [file.name]: percentCompleted
-              }))
+            const result = await uploadDocument(file, {
+              srn: srnForUpload,
+              onUploadProgress: (percentCompleted: number) => {
+                console.debug(t('documentPanel.uploadDocuments.single.uploading', { name: file.name, percent: percentCompleted }))
+                setProgresses((pre) => ({
+                  ...pre,
+                  [file.name]: percentCompleted
+                }))
+              }
             })
 
             if (result.status === 'duplicated') {
@@ -175,7 +198,7 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
         setIsUploading(false)
       }
     },
-    [setIsUploading, setProgresses, setFileErrors, t, onDocumentsUploaded]
+    [setIsUploading, setProgresses, setFileErrors, documentSrn, srnValidation, t, onDocumentsUploaded]
   )
 
   return (
@@ -204,6 +227,52 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
             {t('documentPanel.uploadDocuments.description')}
           </DialogDescription>
         </DialogHeader>
+        <div className="mb-4">
+          <div className="flex items-center gap-1 text-sm font-medium">
+            {t('documentPanel.uploadDocuments.srnLabel')}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="cursor-help text-muted-foreground">
+                    <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <p className="max-w-xs text-xs leading-relaxed">
+                    {t('documentPanel.uploadDocuments.srnTooltip')}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <div className="mt-2 flex gap-2">
+            <Input
+              value={documentSrn}
+              onChange={(e) => setDocumentSrn(e.target.value)}
+              placeholder={t('documentPanel.uploadDocuments.srnPlaceholder')}
+              spellCheck={false}
+              className={`h-9 flex-1 ${srnValidation.valid ? '' : 'border-red-500 focus-visible:ring-red-500'}`}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDocumentSrn('')}
+              disabled={!documentSrn}
+            >
+              {t('documentPanel.uploadDocuments.srnClear')}
+            </Button>
+          </div>
+          {srnValidation.valid ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t('documentPanel.uploadDocuments.srnHelper')}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-red-500">
+              {t(srnValidation.error ?? 'srn.error.generic')}
+            </p>
+          )}
+        </div>
         <FileUploader
           maxFileCount={Infinity}
           maxSize={200 * 1024 * 1024}
@@ -212,7 +281,7 @@ export default function UploadDocumentsDialog({ onDocumentsUploaded }: UploadDoc
           onReject={handleRejectedFiles}
           progresses={progresses}
           fileErrors={fileErrors}
-          disabled={isUploading}
+          disabled={isUploading || !srnValidation.valid}
         />
       </DialogContent>
     </Dialog>
